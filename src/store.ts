@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { COMPANIES, GOALS, ensureCrypto, ensureJobs, newGame, netWorth, tick, type GameState, type TickResult } from './engine';
+import { COMPANIES, GOALS, KIT_TICKER, ensureCrypto, ensureJobs, ensureKitKoin, newGame, netWorth, tick, type GameState, type TickResult } from './engine';
 
 const SAVE_KEY = 'open-outcry.save.v1';
 const BOARD_KEY = 'open-outcry.leaderboard.v1';
@@ -50,6 +50,7 @@ function loadSave(): GameState | null {
     if (s.version !== 1) return null;
     ensureCrypto(s);
     ensureJobs(s);
+    ensureKitKoin(s);
     return s;
   } catch {
     return null;
@@ -69,7 +70,7 @@ class GameStore {
   selected: string = Object.keys(this.state.holdings)[0] ?? COMPANIES[0].ticker;
   mode: Mode = 'stocks';
   /** Coin on screen in coin mode. null shows the launch form. */
-  selectedCoin: string | null = null;
+  selectedCoin: string | null = KIT_TICKER;
   speed = 0;
   toasts: Toast[] = [];
   introSeen = read(INTRO_KEY) === '1';

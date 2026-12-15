@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import {
   COIN_FEE, LAUNCH_FEE, MAX_DEV_BUY, RUG_FREEZE_SHARE, SUPPLY, VIRTUAL_USD, buyCoin, canPostToday, coinMcap, coinPrice, findCoin, formatDate,
   formatTokens, kolCost, launchCoin, quoteBuy, quoteSell, realReserve, reputationLabel, rugFreezeChance, rugPull, sellCoin, shillCoin,
-  validateLaunch, type MemeCoin,
+  validateLaunch, KIT_FEE, KIT_TICKER, formatKits, type MemeCoin,
 } from '../engine';
 import { useGame } from '../store';
 import { Chart, Sparkline } from './Chart';
+import { KitPanel, KitRow } from './KitKoin';
 import { coinMoney, compactMoney, dir, money, pct, signedMoney } from './format';
 
 type Msg = { ok: boolean; text: string } | null;
@@ -45,6 +46,7 @@ export function CoinList({ onPick }: { onPick?: () => void }) {
           + Launch a coin
         </button>
       </div>
+      <KitRow onPick={pick} />
       {mine.length > 0 && <CoinGroup title="Your coins" coins={mine} onPick={pick} />}
       <CoinGroup title="Trending now" coins={live} onPick={pick} />
       {ended.length > 0 && <CoinGroup title="Rugged and dead" coins={ended} onPick={pick} />}
@@ -86,6 +88,7 @@ function CoinGroup({ title, coins, onPick }: { title: string; coins: MemeCoin[];
 
 export function CoinPanel() {
   const g = useGame();
+  if (g.selectedCoin === KIT_TICKER) return <KitPanel />;
   const c = g.selectedCoin ? findCoin(g.state, g.selectedCoin) : undefined;
   if (!c) return <LaunchPanel />;
   return <CoinView key={c.ticker} c={c} />;
@@ -428,13 +431,14 @@ export function CoinAccount({ onPick }: { onPick?: () => void }) {
   const g = useGame();
   const [tab, setTab] = useState<(typeof TABS)[number]>('Bags');
   const cs = g.state.crypto;
+  const bagCount = Object.keys(cs.bags).length + (g.state.kitkoin.kits > 0 ? 1 : 0);
   return (
     <section className="portfolio" aria-label="Your coins">
       <div className="tabs" role="tablist">
         {TABS.map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
             {t}
-            {t === 'Bags' && Object.keys(cs.bags).length > 0 && <span className="count">{Object.keys(cs.bags).length}</span>}
+            {t === 'Bags' && bagCount > 0 && <span className="count">{bagCount}</span>}
           </button>
         ))}
       </div>
@@ -454,12 +458,23 @@ function Bags({ onPick }: { onPick?: () => void }) {
     const c = findCoin(g.state, t)!;
     return { t, bag, c, worth: c ? quoteSell(c, bag.tokens) : 0 };
   }).sort((a, b) => b.worth - a.worth);
-  if (rows.length === 0) return <p className="empty">You don't hold any coins. Pick one from the list, or launch your own.</p>;
+  const k = g.state.kitkoin;
+  const kitWorth = k.kits * k.price * (1 - KIT_FEE);
+  if (rows.length === 0 && k.kits === 0) return <p className="empty">You don't hold any coins. Pick one from the list, or launch your own.</p>;
   return (
     <div className="table-wrap">
       <table>
         <thead><tr><th>Coin</th><th>Tokens</th><th>Paid</th><th>Sells for now</th><th>Gain</th></tr></thead>
         <tbody>
+          {k.kits > 0 && (
+            <tr>
+              <td><button className="row-link" onClick={() => { g.selectCoin(KIT_TICKER); onPick?.(); }}>${KIT_TICKER}</button></td>
+              <td>{formatKits(k.kits)}</td>
+              <td>{money(k.cost)}</td>
+              <td>{money(kitWorth)}</td>
+              <td className={dir(kitWorth - k.cost)}>{signedMoney(kitWorth - k.cost)} <small>{k.cost > 0 ? pct(kitWorth / k.cost - 1, 0) : ''}</small></td>
+            </tr>
+          )}
           {rows.map(({ t, bag, c, worth }) => (
             <tr key={t}>
               <td><button className="row-link" onClick={() => { g.selectCoin(t); onPick?.(); }}>${t}</button>{c?.mine && <small className="muted"> yours</small>}</td>
@@ -477,7 +492,9 @@ function Bags({ onPick }: { onPick?: () => void }) {
 
 function CoinTrades() {
   const g = useGame();
-  const trades = g.state.crypto.trades;
+  const kitTrades = g.state.kitkoin.trades.map((t) => ({ ...t, id: -t.id, ticker: KIT_TICKER, tokens: t.kits }));
+  // Both lists are in time order; merge by day, keeping each list's own order within a day.
+  const trades = [...g.state.crypto.trades, ...kitTrades].sort((a, b) => a.day - b.day);
   if (trades.length === 0) return <p className="empty">Your coin trades will be listed here.</p>;
   const verb = { buy: 'Bought', sell: 'Sold', rug: 'Rugged', launch: 'Launched' } as const;
   return (
@@ -488,7 +505,7 @@ function CoinTrades() {
           {trades.slice(-100).reverse().map((t) => (
             <tr key={t.id}>
               <td>{formatDate(t.day, { month: 'short', day: 'numeric', year: 'numeric' })}</td>
-              <td>{verb[t.side]} {t.side === 'rug' || t.side === 'launch' ? '' : `${formatTokens(t.tokens)} `}${t.ticker}</td>
+              <td>{verb[t.side]} {t.side === 'rug' || t.side === 'launch' ? '' : `${t.ticker === KIT_TICKER ? formatKits(t.tokens) : formatTokens(t.tokens)} `}${t.ticker}</td>
               <td>{money(t.usd)}</td>
               <td className={t.realized !== undefined ? dir(t.realized) : ''}>
                 {t.realized !== undefined ? <>{signedMoney(t.realized)} {t.realizedPct !== undefined && <small>{pct(t.realizedPct, 0)}</small>}</> : ''}
@@ -544,7 +561,7 @@ export function Chatter({ onPick }: { onPick?: () => void }) {
             <div className="news-meta">
               <span className="post-author">{p.author}</span>
               <time>{p.day === s.day ? 'Today' : formatDate(p.day, { month: 'short', day: 'numeric' })}</time>
-              {p.ticker && findCoin(s, p.ticker) && (
+              {p.ticker && (p.ticker === KIT_TICKER || findCoin(s, p.ticker)) && (
                 <button className="chip" onClick={() => { g.selectCoin(p.ticker!); onPick?.(); }}>${p.ticker}</button>
               )}
             </div>

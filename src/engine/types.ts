@@ -1,5 +1,6 @@
 import type { CoinPost, CryptoState } from './crypto';
 import type { JobEvent, JobsState } from './jobs';
+import type { KitKoinState } from './kitkoin';
 
 export type SectorId = 'tech' | 'energy' | 'consumer' | 'health' | 'finance' | 'industrials';
 
@@ -150,6 +151,8 @@ export interface GameState {
   crypto: CryptoState;
   /** Jobs. Missing on saves from before they existed until ensureJobs runs. */
   jobs: JobsState;
+  /** KitKoin. Missing on saves from before it existed until ensureKitKoin runs. */
+  kitkoin: KitKoinState;
 }
 
 export interface TickResult {
