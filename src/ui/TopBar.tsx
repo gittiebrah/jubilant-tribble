@@ -23,6 +23,7 @@ export function TopBar() {
       <div className="mode" role="group" aria-label="Market">
         <button aria-pressed={g.mode === 'stocks'} onClick={() => g.setMode('stocks')}>Stocks</button>
         <button aria-pressed={g.mode === 'coins'} onClick={() => g.setMode('coins')}>Meme coins</button>
+        <button aria-pressed={g.mode === 'jobs'} onClick={() => g.setMode('jobs')}>Jobs</button>
       </div>
 
       <div className="clock">

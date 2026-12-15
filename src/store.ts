@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { COMPANIES, GOALS, ensureCrypto, newGame, netWorth, tick, type GameState, type TickResult } from './engine';
+import { COMPANIES, GOALS, ensureCrypto, ensureJobs, newGame, netWorth, tick, type GameState, type TickResult } from './engine';
 
 const SAVE_KEY = 'open-outcry.save.v1';
 const BOARD_KEY = 'open-outcry.leaderboard.v1';
@@ -12,6 +12,8 @@ export const SPEEDS = [
   { label: '3×', ms: 550 },
   { label: '10×', ms: 160 },
 ] as const;
+
+export type Mode = 'stocks' | 'coins' | 'jobs';
 
 export type Toast = { id: number; tone: 'good' | 'bad' | 'neutral' | 'goal'; title: string; detail?: string };
 
@@ -47,6 +49,7 @@ function loadSave(): GameState | null {
     const s = JSON.parse(raw) as GameState;
     if (s.version !== 1) return null;
     ensureCrypto(s);
+    ensureJobs(s);
     return s;
   } catch {
     return null;
@@ -64,7 +67,7 @@ export function loadLeaderboard(): RunRecord[] {
 class GameStore {
   state: GameState = loadSave() ?? newGame();
   selected: string = Object.keys(this.state.holdings)[0] ?? COMPANIES[0].ticker;
-  mode: 'stocks' | 'coins' = 'stocks';
+  mode: Mode = 'stocks';
   /** Coin on screen in coin mode. null shows the launch form. */
   selectedCoin: string | null = null;
   speed = 0;
@@ -95,7 +98,7 @@ class GameStore {
     this.changed();
   }
 
-  setMode(mode: 'stocks' | 'coins') {
+  setMode(mode: Mode) {
     this.mode = mode;
     this.changed();
   }
@@ -141,6 +144,7 @@ class GameStore {
     for (const t of res.ruggedOnYou) {
       this.toast({ tone: 'bad', title: `$${t} got rugged`, detail: 'The dev pulled the money out. Your bag is worth nothing now.' });
     }
+    for (const e of res.jobEvents) this.toast({ tone: e.tone, title: e.title, detail: e.detail });
     // Bro chatter about coins you launched or hold.
     for (const p of res.coinPosts) {
       if (!p.ticker || p.tone === 'neutral' || res.ruggedOnYou.includes(p.ticker)) continue;

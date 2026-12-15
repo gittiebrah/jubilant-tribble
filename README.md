@@ -10,7 +10,8 @@ A stock market game in the browser. You start with $100,000 on an exchange of fo
 - **News that matters.** About 40 kinds of headline (product launches, recalls, drug trials, takeover rumors, oil shocks, rate cuts, flash crashes) each move prices in a believable way, some for a day and some for weeks. Every company reports earnings each quarter and the stock reacts to the surprise.
 - **Real trading mechanics.** Buy or sell now at the going price (with a small bid-ask spread), or set your own price with a limit order. Dividend payers send you cash each quarter, and the share price drops by the dividend that day, as it does in real markets.
 - **Meme coins.** Flip the top bar to Meme coins. Crypto bros launch a new coin every few days: some go to the moon, most fade out, and plenty get rugged. Each coin shows how much of it the dev holds and how many coins that dev has rugged before. Or launch your own: buy the first bag, shill it with free posts or paid influencers, collect 1% of every trade, and decide whether to play it straight or rug pull it. Rugs pay well but hurt your reputation, and sleuths sometimes get some of the money frozen.
-- **Goals and a leaderboard.** Sixteen goals to reach, and a "retire" button that records your run and opens a brand new market.
+- **Jobs.** Flip the top bar to Jobs for a steady paycheck on the side. Start as a barista or warehouse associate, build up work experience, and work up to software engineer, chip architect or hedge fund partner. Pay lands every two weeks, quarterly reviews bring raises, promotions and bonuses, some jobs pay partly in company stock, and layoffs get likelier when your employer's stock is sinking.
+- **Goals and a leaderboard.** Nineteen goals to reach, and a "retire" button that records your run and opens a brand new market.
 - Game speed from paused to 10×, autosave in your browser, and a layout that works on phones.
 
 ## Run it locally
@@ -24,7 +25,7 @@ npm run build   # production build in dist/
 
 ## How the code is laid out
 
-- `src/engine/` is the simulation, with no UI code. `market.ts` moves prices, `news.ts` holds the headline catalog and earnings, `portfolio.ts` handles orders, `crypto.ts` the meme coins (bonding-curve pricing, bro coins, launching and rugging, on a random stream of its own so it never changes the stock market), `goals.ts` the goals, and `game.ts` ties a trading day together. Everything runs off a seeded random number generator, so a saved game resumes exactly.
+- `src/engine/` is the simulation, with no UI code. `market.ts` moves prices, `news.ts` holds the headline catalog and earnings, `portfolio.ts` handles orders, `jobs.ts` the jobs (pay, reviews, layoffs, on its own random stream too), `crypto.ts` the meme coins (bonding-curve pricing, bro coins, launching and rugging, on a random stream of its own so it never changes the stock market), `goals.ts` the goals, and `game.ts` ties a trading day together. Everything runs off a seeded random number generator, so a saved game resumes exactly.
 - `src/store.ts` runs the clock, saves, and keeps the leaderboard.
 - `src/ui/` is the React interface.
 

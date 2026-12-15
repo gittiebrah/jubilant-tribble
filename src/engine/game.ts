@@ -1,6 +1,7 @@
 import { COMPANIES } from './companies';
 import { ensureCrypto, newCrypto, stepCrypto } from './crypto';
 import { checkGoals } from './goals';
+import { ensureJobs, newJobs, stepJobs } from './jobs';
 import { stepMarket } from './market';
 import { netWorth, processLimitOrders } from './portfolio';
 import { createRng } from './rng';
@@ -32,6 +33,7 @@ export function newGame(seed = Math.floor(Math.random() * 2 ** 31)): GameState {
     prehistory: PREHISTORY,
     nextId: 1,
     crypto: undefined as unknown as GameState['crypto'],
+    jobs: newJobs(seed),
   };
   COMPANIES.forEach((def, i) => {
     state.companies[def.ticker] = {
@@ -65,10 +67,12 @@ export function newGame(seed = Math.floor(Math.random() * 2 ** 31)): GameState {
 /** Advance one trading day: move the market, then settle the player's account. */
 export function tick(state: GameState): TickResult {
   ensureCrypto(state);
+  ensureJobs(state);
   const rng = { state: state.rng };
   const { news, dividends } = stepMarket(state, rng);
   state.rng = rng.state;
   const crypto = stepCrypto(state);
+  const jobs = stepJobs(state);
 
   let paid = 0;
   for (const [ticker, perShare] of Object.entries(dividends)) {
@@ -85,7 +89,7 @@ export function tick(state: GameState): TickResult {
   state.netWorthHistory.push(netWorth(state));
 
   const goals = checkGoals(state);
-  return { news, fills, cancelled, dividends: paid, goals, coinPosts: crypto.posts, ruggedOnYou: crypto.ruggedOnYou, coinFees: crypto.fees };
+  return { news, fills, cancelled, dividends: paid, goals, coinPosts: crypto.posts, ruggedOnYou: crypto.ruggedOnYou, coinFees: crypto.fees, jobEvents: jobs.events };
 }
 
 /** Price history index for a given day. */
