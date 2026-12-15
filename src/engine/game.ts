@@ -1,6 +1,7 @@
 import { COMPANIES } from './companies';
-import { ensureCrypto, newCrypto, stepCrypto } from './crypto';
+import { ensureCrypto, newCrypto, stepCrypto, type CoinPost } from './crypto';
 import { checkGoals } from './goals';
+import { KIT_MOOD_PULL, ensureKitKoin, newKitKoin, stepKitKoin } from './kitkoin';
 import { stepMarket } from './market';
 import { netWorth, processLimitOrders } from './portfolio';
 import { createRng } from './rng';
@@ -32,6 +33,7 @@ export function newGame(seed = Math.floor(Math.random() * 2 ** 31)): GameState {
     prehistory: PREHISTORY,
     nextId: 1,
     crypto: undefined as unknown as GameState['crypto'],
+    kitkoin: undefined as unknown as GameState['kitkoin'],
   };
   COMPANIES.forEach((def, i) => {
     state.companies[def.ticker] = {
@@ -58,6 +60,7 @@ export function newGame(seed = Math.floor(Math.random() * 2 ** 31)): GameState {
   // Keep about two months of old headlines so the feed isn't empty on day one.
   state.news = state.news.filter((n) => n.day > -40);
   state.crypto = newCrypto(seed, state.day);
+  state.kitkoin = newKitKoin(seed, state.day);
   state.netWorthHistory.push(netWorth(state));
   return state;
 }
@@ -65,9 +68,14 @@ export function newGame(seed = Math.floor(Math.random() * 2 ** 31)): GameState {
 /** Advance one trading day: move the market, then settle the player's account. */
 export function tick(state: GameState): TickResult {
   ensureCrypto(state);
+  ensureKitKoin(state);
   const rng = { state: state.rng };
   const { news, dividends } = stepMarket(state, rng);
   state.rng = rng.state;
+  // KitKoin moves first and the meme coins follow its lead.
+  const kitPosts: CoinPost[] = [];
+  const kitMove = stepKitKoin(state, kitPosts);
+  state.crypto.mood += KIT_MOOD_PULL * kitMove;
   const crypto = stepCrypto(state);
 
   let paid = 0;
@@ -85,7 +93,7 @@ export function tick(state: GameState): TickResult {
   state.netWorthHistory.push(netWorth(state));
 
   const goals = checkGoals(state);
-  return { news, fills, cancelled, dividends: paid, goals, coinPosts: crypto.posts, ruggedOnYou: crypto.ruggedOnYou, coinFees: crypto.fees };
+  return { news, fills, cancelled, dividends: paid, goals, coinPosts: [...kitPosts, ...crypto.posts], ruggedOnYou: crypto.ruggedOnYou, coinFees: crypto.fees };
 }
 
 /** Price history index for a given day. */
