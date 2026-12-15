@@ -23,9 +23,26 @@ export interface RunRecord {
   goals: number;
 }
 
+/** Storage can be missing or blocked (private mode, sandboxed frames). */
+function read(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function write(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Storage full or blocked. The game keeps running; it just won't remember.
+  }
+}
+
 function loadSave(): GameState | null {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    const raw = read(SAVE_KEY);
     if (!raw) return null;
     const s = JSON.parse(raw) as GameState;
     return s.version === 1 ? s : null;
@@ -36,7 +53,7 @@ function loadSave(): GameState | null {
 
 export function loadLeaderboard(): RunRecord[] {
   try {
-    return JSON.parse(localStorage.getItem(BOARD_KEY) ?? '[]') as RunRecord[];
+    return JSON.parse(read(BOARD_KEY) ?? '[]') as RunRecord[];
   } catch {
     return [];
   }
@@ -47,7 +64,7 @@ class GameStore {
   selected: string = Object.keys(this.state.holdings)[0] ?? COMPANIES[0].ticker;
   speed = 0;
   toasts: Toast[] = [];
-  introSeen = localStorage.getItem(INTRO_KEY) === '1';
+  introSeen = read(INTRO_KEY) === '1';
   leaderboard: RunRecord[] = loadLeaderboard();
   /** Bumped on every change so React knows to redraw. */
   version = 0;
@@ -126,16 +143,12 @@ class GameStore {
   }
 
   save() {
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(this.state));
-    } catch {
-      // Storage full or blocked. The game keeps running; it just won't resume.
-    }
+    write(SAVE_KEY, JSON.stringify(this.state));
   }
 
   finishIntro() {
     this.introSeen = true;
-    localStorage.setItem(INTRO_KEY, '1');
+    write(INTRO_KEY, '1');
     this.setSpeed(1);
   }
 
@@ -151,7 +164,7 @@ class GameStore {
       goals: Object.keys(s.goals).length,
     };
     this.leaderboard = [...this.leaderboard, record].sort((a, b) => b.returnPct - a.returnPct).slice(0, 10);
-    localStorage.setItem(BOARD_KEY, JSON.stringify(this.leaderboard));
+    write(BOARD_KEY, JSON.stringify(this.leaderboard));
     this.setSpeed(0);
     this.state = newGame();
     this.selected = COMPANIES[0].ticker;
