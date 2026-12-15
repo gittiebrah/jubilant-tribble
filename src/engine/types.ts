@@ -1,3 +1,5 @@
+import type { CoinPost, CryptoState } from './crypto';
+
 export type SectorId = 'tech' | 'energy' | 'consumer' | 'health' | 'finance' | 'industrials';
 
 export const SECTORS: Record<SectorId, { name: string; color: string }> = {
@@ -143,6 +145,8 @@ export interface GameState {
   /** Number of days of history generated before day 0. */
   prehistory: number;
   nextId: number;
+  /** Meme coins. Missing on saves from before they existed until ensureCrypto runs. */
+  crypto: CryptoState;
 }
 
 export interface TickResult {
@@ -151,4 +155,7 @@ export interface TickResult {
   cancelled: { order: LimitOrder; reason: string }[];
   dividends: number;
   goals: string[];
+  coinPosts: CoinPost[];
+  ruggedOnYou: string[];
+  coinFees: number;
 }
