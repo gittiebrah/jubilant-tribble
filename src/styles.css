@@ -30,6 +30,7 @@
   --gold-ink: #8a6400;
   --owned: #d49a00;
   --coin: #7048e8;         /* meme coin accent, on badges and list markers */
+  --kit: #e8590c;          /* KitKoin orange */
   --scrim: rgba(22, 35, 58, 0.55);
   --shadow: 0 6px 24px rgba(22, 35, 58, 0.28);
 
@@ -88,6 +89,7 @@
   --gold-ink: #f2c140;
   --owned: #ffc61a;
   --coin: #9775fa;
+  --kit: #ff922b;
   --scrim: rgba(3, 6, 12, 0.7);
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
   --bar: #080d16;
@@ -149,6 +151,8 @@ h1, h2, h3, p { margin: 0; }
 
 .clock-date { font-weight: 650; font-size: var(--t-lg); font-stretch: 105%; }
 .clock-sub { display: flex; gap: 14px; font-size: var(--t-sm); color: var(--bar-muted); }
+.clock-sub > * { white-space: nowrap; }
+.mode { min-width: max-content; }
 .topbar .up { color: var(--bar-up); }
 .topbar .down { color: var(--bar-down); }
 .topbar .flat { color: var(--bar-muted); }
@@ -185,7 +189,7 @@ h1, h2, h3, p { margin: 0; }
 .worth dt { font-size: var(--t-xs); color: var(--bar-muted); }
 .worth dd { margin: 0; }
 .worth-main { font-size: var(--t-xl); font-weight: 750; font-stretch: 92%; line-height: 1.1; }
-.worth-change { font-size: var(--t-xs); }
+.worth-change { font-size: var(--t-xs); white-space: nowrap; }
 .worth-cash { font-size: var(--t-lg); font-weight: 600; font-stretch: 92%; }
 
 /* ---------- Floor layout ---------- */
@@ -530,6 +534,21 @@ td small { font-size: var(--t-xs); }
 .coin-row .board-name { display: none; }
 .coin-row .board-ticker { overflow: hidden; text-overflow: ellipsis; }
 .coin-status { color: var(--ink-3); }
+.kit-row .board-ticker { color: var(--kit); font-weight: 800; }
+.board-row.kit-row[aria-current='true'] .board-ticker { color: var(--jacket); }
+.kit-crown { font-size: 0.8em; }
+.hype-bar.kit-cycle span { background: var(--kit); }
+.kit-quote {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+  color: var(--bar-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.kit-quote:hover { color: var(--bar-strong); text-decoration: underline; }
+@media (max-width: 1640px) { .kit-quote.extra { display: none; } }
 .coin-status.rugged { color: var(--down); }
 .board-row[aria-current='true'] .coin-status { color: var(--bar-muted); }
 .coin-empty { padding: 6px 18px; }

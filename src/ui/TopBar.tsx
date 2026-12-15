@@ -1,4 +1,5 @@
-import { coinsValue, formatDate, netWorth } from '../engine';
+import { coinsValue, formatDate, kitValue, netWorth } from '../engine';
+import { KitQuote } from './KitKoin';
 import { SPEEDS, useGame } from '../store';
 import { setTheme, useTheme } from '../theme';
 import { dir, money, money0, pct } from './format';
@@ -27,7 +28,12 @@ export function TopBar() {
 
       <div className="clock">
         <div className="clock-date">{formatDate(s.day, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</div>
-        <div className="clock-sub"><span>Day {s.day}</span><span>Outcry 14 index {idx[idx.length - 1].toFixed(1)} <span className={dir(idxChange)}>{pct(idxChange)}</span></span></div>
+        <div className="clock-sub"><span>Day {s.day}</span>{g.mode === 'coins' ? <KitQuote /> : (
+            <>
+              <span>Outcry 14 index {idx[idx.length - 1].toFixed(1)} <span className={dir(idxChange)}>{pct(idxChange)}</span></span>
+              <KitQuote extra />
+            </>
+          )}</div>
       </div>
 
       <div className="controls">
@@ -55,10 +61,10 @@ export function TopBar() {
           <dd className="worth-main">{money0(nw)}</dd>
           <dd className={`worth-change ${dir(total)}`}>{pct(total)} all time, <span className={dir(today)}>{pct(today)} today</span></dd>
         </div>
-        {coinsValue(s) > 0.5 && (
+        {coinsValue(s) + kitValue(s) > 0.5 && (
           <div className="worth-coins">
             <dt>In coins</dt>
-            <dd className="worth-cash">{money0(coinsValue(s))}</dd>
+            <dd className="worth-cash">{money0(coinsValue(s) + kitValue(s))}</dd>
           </div>
         )}
         <div>

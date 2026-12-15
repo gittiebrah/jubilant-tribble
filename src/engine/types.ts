@@ -1,4 +1,5 @@
 import type { CoinPost, CryptoState } from './crypto';
+import type { KitKoinState } from './kitkoin';
 
 export type SectorId = 'tech' | 'energy' | 'consumer' | 'health' | 'finance' | 'industrials';
 
@@ -147,6 +148,8 @@ export interface GameState {
   nextId: number;
   /** Meme coins. Missing on saves from before they existed until ensureCrypto runs. */
   crypto: CryptoState;
+  /** KitKoin. Missing on saves from before it existed until ensureKitKoin runs. */
+  kitkoin: KitKoinState;
 }
 
 export interface TickResult {
