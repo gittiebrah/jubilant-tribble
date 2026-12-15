@@ -2,6 +2,7 @@ import type { BizNews, BusinessState } from './business';
 import type { CoinPost, CryptoState } from './crypto';
 import type { JobEvent, JobsState } from './jobs';
 import type { KitKoinState } from './kitkoin';
+import type { LifestyleEvent, LifestyleState } from './lifestyle';
 
 export type SectorId = 'tech' | 'energy' | 'consumer' | 'health' | 'finance' | 'industrials';
 
@@ -156,6 +157,8 @@ export interface GameState {
   jobs: JobsState;
   /** KitKoin. Missing on saves from before it existed until ensureKitKoin runs. */
   kitkoin: KitKoinState;
+  /** Cars, homes, yachts and the rest. Missing on older saves until ensureLifestyle runs. */
+  lifestyle: LifestyleState;
 }
 
 export interface TickResult {
@@ -172,4 +175,7 @@ export interface TickResult {
   bizPaid: number;
   bizBankrupt: string[];
   jobEvents: JobEvent[];
+  lifestyleEvents: LifestyleEvent[];
+  /** Upkeep and repairs paid today. */
+  upkeep: number;
 }

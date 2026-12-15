@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   COIN_FEE, LAUNCH_FEE, MAX_DEV_BUY, RUG_FREEZE_SHARE, SUPPLY, VIRTUAL_USD, buyCoin, canPostToday, coinMcap, coinPrice, findCoin, formatDate,
-  formatTokens, kolCost, launchCoin, quoteBuy, quoteSell, realReserve, reputationLabel, rugFreezeChance, rugPull, sellCoin, shillCoin,
+  formatTokens, kolCost, launchCoin, lifestylePerks, quoteBuy, quoteSell, realReserve, reputationLabel, rugFreezeChance, rugPull, sellCoin, shillCoin,
   validateLaunch, KIT_FEE, KIT_TICKER, formatKits, type MemeCoin,
 } from '../engine';
 import { useGame } from '../store';
@@ -198,7 +198,8 @@ function DevTools({ c }: { c: MemeCoin }) {
   const s = g.state;
   const [msg, setMsg] = useState<Msg>(null);
   const [confirm, setConfirm] = useState(false);
-  const cost = kolCost(c);
+  const perks = lifestylePerks(s);
+  const cost = kolCost(c, perks.kolDiscount);
   const take = realReserve(c);
   const freeze = rugFreezeChance(s.crypto);
   const nextRep = reputationLabel(Math.max(-3, s.crypto.reputation - 1));
@@ -213,6 +214,13 @@ function DevTools({ c }: { c: MemeCoin }) {
     <section className="ticket dev-tools" aria-label="Dev tools">
       <h3 className="dev-title">Dev tools</h3>
       <p className="ticket-note">You've earned {money(c.feesEarned)} in creator fees. You get {COIN_FEE * 100}% of every trade.</p>
+      {(perks.coinHype > 0 || perks.kolDiscount > 0) && (
+        <p className="ticket-note">
+          Your lifestyle is working for you:{perks.coinHype > 0 && ` +${Math.round(perks.coinHype * 100)}% hype`}{perks.coinHype > 0 && perks.kolDiscount > 0 && ','}
+          {perks.kolDiscount > 0 && ` ${Math.round(perks.kolDiscount * 100)}% off influencers`}.{' '}
+          <button className="link-btn" onClick={() => g.setMode('lifestyle')}>See lifestyle</button>
+        </p>
+      )}
       <button className="dev-btn" disabled={!canPostToday(s, c)} onClick={() => act(() => shillCoin(s, c.ticker, 'post'))}>
         {canPostToday(s, c) ? 'Post about it (free)' : 'Posted today'}
       </button>

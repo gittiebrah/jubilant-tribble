@@ -10,3 +10,4 @@ export * from './crypto';
 export * from './business';
 export * from './jobs';
 export * from './kitkoin';
+export * from './lifestyle';

@@ -1,4 +1,4 @@
-import { businessValue, coinsValue, formatDate, kitValue, netWorth } from '../engine';
+import { businessValue, coinsValue, formatDate, kitValue, lifestyleValue, netWorth } from '../engine';
 import { KitQuote } from './KitKoin';
 import { SPEEDS, useGame } from '../store';
 import { setTheme, useTheme } from '../theme';
@@ -26,6 +26,7 @@ export function TopBar() {
         <button aria-pressed={g.mode === 'coins'} onClick={() => g.setMode('coins')}>Meme coins</button>
         <button aria-pressed={g.mode === 'jobs'} onClick={() => g.setMode('jobs')}>Jobs</button>
         <button aria-pressed={g.mode === 'business'} onClick={() => g.setMode('business')}>Business</button>
+        <button aria-pressed={g.mode === 'lifestyle'} onClick={() => g.setMode('lifestyle')}>Lifestyle</button>
       </div>
 
       <div className="clock">
@@ -73,6 +74,12 @@ export function TopBar() {
           <div className="worth-coins">
             <dt>In business</dt>
             <dd className="worth-cash">{money0(businessValue(s))}</dd>
+          </div>
+        )}
+        {lifestyleValue(s) > 0.5 && (
+          <div className="worth-coins">
+            <dt>In stuff</dt>
+            <dd className="worth-cash">{money0(lifestyleValue(s))}</dd>
           </div>
         )}
         <div>
