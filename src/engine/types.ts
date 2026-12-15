@@ -1,4 +1,5 @@
 import type { CoinPost, CryptoState } from './crypto';
+import type { JobEvent, JobsState } from './jobs';
 import type { KitKoinState } from './kitkoin';
 
 export type SectorId = 'tech' | 'energy' | 'consumer' | 'health' | 'finance' | 'industrials';
@@ -148,6 +149,8 @@ export interface GameState {
   nextId: number;
   /** Meme coins. Missing on saves from before they existed until ensureCrypto runs. */
   crypto: CryptoState;
+  /** Jobs. Missing on saves from before they existed until ensureJobs runs. */
+  jobs: JobsState;
   /** KitKoin. Missing on saves from before it existed until ensureKitKoin runs. */
   kitkoin: KitKoinState;
 }
@@ -161,4 +164,5 @@ export interface TickResult {
   coinPosts: CoinPost[];
   ruggedOnYou: string[];
   coinFees: number;
+  jobEvents: JobEvent[];
 }

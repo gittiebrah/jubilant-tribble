@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { store, useGame } from './store';
 import { Board } from './ui/Board';
 import { Chatter, CoinAccount, CoinList, CoinPanel } from './ui/Coins';
+import { JobsPage } from './ui/Jobs';
 import { NewsFeed } from './ui/NewsFeed';
 import { Intro, Toasts } from './ui/Overlays';
 import { Portfolio } from './ui/Portfolio';
@@ -37,19 +38,25 @@ export function App() {
   return (
     <div className="app" data-view={view} data-mode={g.mode}>
       <TopBar />
-      <main className="floor">
-        <div className="col col-board">{coins ? <CoinList onPick={toStock} /> : <Board onPick={toStock} />}</div>
-        <div className="col col-main">
-          <div className="pane-stock">{coins ? <CoinPanel /> : <StockPanel />}</div>
-          <div className="pane-account">{coins ? <CoinAccount onPick={toStock} /> : <Portfolio onPick={toStock} />}</div>
-        </div>
-        <div className="col col-news">{coins ? <Chatter onPick={toStock} /> : <NewsFeed onPick={toStock} />}</div>
-      </main>
-      <nav className="mobile-nav" aria-label="Sections">
-        {VIEWS.map((v) => (
-          <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{LABELS[g.mode][v]}</button>
-        ))}
-      </nav>
+      {g.mode === 'jobs' ? (
+        <main className="floor floor-jobs"><JobsPage /></main>
+      ) : (
+        <main className="floor">
+          <div className="col col-board">{coins ? <CoinList onPick={toStock} /> : <Board onPick={toStock} />}</div>
+          <div className="col col-main">
+            <div className="pane-stock">{coins ? <CoinPanel /> : <StockPanel />}</div>
+            <div className="pane-account">{coins ? <CoinAccount onPick={toStock} /> : <Portfolio onPick={toStock} />}</div>
+          </div>
+          <div className="col col-news">{coins ? <Chatter onPick={toStock} /> : <NewsFeed onPick={toStock} />}</div>
+        </main>
+      )}
+      {g.mode !== 'jobs' && (
+        <nav className="mobile-nav" aria-label="Sections">
+          {VIEWS.map((v) => (
+            <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{LABELS[g.mode === 'coins' ? 'coins' : 'stocks'][v]}</button>
+          ))}
+        </nav>
+      )}
       <Toasts />
       <Intro />
     </div>

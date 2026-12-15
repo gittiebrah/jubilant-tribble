@@ -7,4 +7,5 @@ export * from './goals';
 export * from './calendar';
 export { COMPANY_EVENTS, SECTOR_EVENTS, MARKET_EVENTS } from './news';
 export * from './crypto';
+export * from './jobs';
 export * from './kitkoin';
