@@ -1,0 +1,32 @@
+# Open Outcry
+
+A stock market game in the browser. You start with $100,000 on an exchange of fourteen made-up companies and try to grow it. Prices move on their own every trading day, pushed by earnings reports, headlines, sector news and the mood of the whole market.
+
+**Play:** https://gittiebrah.github.io/jubilant-tribble/
+
+## What's in it
+
+- **A living market.** Each company has earnings, a growth rate, volatility, and sensitivity to its sector and to the market. Prices wander with daily noise but are pulled back toward what the company's earnings say it's worth. The market switches between calm bull runs and choppier bear markets.
+- **News that matters.** About 40 kinds of headline (product launches, recalls, drug trials, takeover rumors, oil shocks, rate cuts, flash crashes) each move prices in a believable way, some for a day and some for weeks. Every company reports earnings each quarter and the stock reacts to the surprise.
+- **Real trading mechanics.** Buy or sell now at the going price (with a small bid-ask spread), or set your own price with a limit order. Dividend payers send you cash each quarter, and the share price drops by the dividend that day, as it does in real markets.
+- **Goals and a leaderboard.** Eleven goals to reach, and a "retire" button that records your run and opens a brand new market.
+- Game speed from paused to 10×, autosave in your browser, and a layout that works on phones.
+
+## Run it locally
+
+```sh
+npm install
+npm run dev     # play at http://localhost:5173
+npm test        # engine tests
+npm run build   # production build in dist/
+```
+
+## How the code is laid out
+
+- `src/engine/` is the simulation, with no UI code. `market.ts` moves prices, `news.ts` holds the headline catalog and earnings, `portfolio.ts` handles orders, `goals.ts` the goals, and `game.ts` ties a trading day together. Everything runs off a seeded random number generator, so a saved game resumes exactly.
+- `src/store.ts` runs the clock, saves, and keeps the leaderboard.
+- `src/ui/` is the React interface.
+
+## Adding more ways to make money
+
+New activities (businesses, property, a job) can plug into the same daily `tick` in `src/engine/game.ts`: give them state on `GameState`, update it each day, and add their value to `netWorth` in `portfolio.ts`.

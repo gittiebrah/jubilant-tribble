@@ -20,7 +20,7 @@ export function newGame(seed = Math.floor(Math.random() * 2 ** 31)): GameState {
     startingCash: STARTING_CASH,
     companies: {},
     market: { level: 0, regime: 'bull', volMult: 1, drifts: [], index: [1000] },
-    sectors: Object.fromEntries(SECTOR_IDS.map((id) => [id, { level: 0, drifts: [] }])) as Record<SectorId, SectorState>,
+    sectors: Object.fromEntries(SECTOR_IDS.map((id): [SectorId, SectorState] => [id, { level: 0, drifts: [] }])) as Record<SectorId, SectorState>,
     news: [],
     holdings: {},
     orders: [],

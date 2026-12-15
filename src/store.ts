@@ -1,0 +1,177 @@
+import { useSyncExternalStore } from 'react';
+import { COMPANIES, GOALS, newGame, netWorth, tick, type GameState, type TickResult } from './engine';
+
+const SAVE_KEY = 'open-outcry.save.v1';
+const BOARD_KEY = 'open-outcry.leaderboard.v1';
+const INTRO_KEY = 'open-outcry.intro-seen';
+
+/** Milliseconds per trading day at each speed. 0 means paused. */
+export const SPEEDS = [
+  { label: 'Pause', ms: 0 },
+  { label: '1×', ms: 1600 },
+  { label: '3×', ms: 550 },
+  { label: '10×', ms: 160 },
+] as const;
+
+export type Toast = { id: number; tone: 'good' | 'bad' | 'neutral' | 'goal'; title: string; detail?: string };
+
+export interface RunRecord {
+  endedAt: string;
+  days: number;
+  netWorth: number;
+  returnPct: number;
+  goals: number;
+}
+
+function loadSave(): GameState | null {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw) as GameState;
+    return s.version === 1 ? s : null;
+  } catch {
+    return null;
+  }
+}
+
+export function loadLeaderboard(): RunRecord[] {
+  try {
+    return JSON.parse(localStorage.getItem(BOARD_KEY) ?? '[]') as RunRecord[];
+  } catch {
+    return [];
+  }
+}
+
+class GameStore {
+  state: GameState = loadSave() ?? newGame();
+  selected: string = Object.keys(this.state.holdings)[0] ?? COMPANIES[0].ticker;
+  speed = 0;
+  toasts: Toast[] = [];
+  introSeen = localStorage.getItem(INTRO_KEY) === '1';
+  leaderboard: RunRecord[] = loadLeaderboard();
+  /** Bumped on every change so React knows to redraw. */
+  version = 0;
+  private listeners = new Set<() => void>();
+  private timer: number | undefined;
+  private toastId = 1;
+
+  subscribe = (fn: () => void) => {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  };
+
+  getVersion = () => this.version;
+
+  /** Call after mutating state. */
+  changed() {
+    this.version++;
+    for (const fn of this.listeners) fn();
+  }
+
+  select(ticker: string) {
+    this.selected = ticker;
+    this.changed();
+  }
+
+  setSpeed(i: number) {
+    this.speed = i;
+    window.clearInterval(this.timer);
+    this.timer = undefined;
+    if (SPEEDS[i].ms > 0) this.timer = window.setInterval(() => this.step(), SPEEDS[i].ms);
+    this.changed();
+  }
+
+  step() {
+    const res = tick(this.state);
+    this.announce(res);
+    if (this.state.day % 5 === 0) this.save();
+    this.changed();
+  }
+
+  private announce(res: TickResult) {
+    for (const t of res.fills) {
+      this.toast({
+        tone: t.side === 'buy' ? 'good' : 'neutral',
+        title: `Limit order filled`,
+        detail: `${t.side === 'buy' ? 'Bought' : 'Sold'} ${t.shares} ${t.ticker} at $${t.price.toFixed(2)}`,
+      });
+    }
+    for (const c of res.cancelled) {
+      this.toast({ tone: 'bad', title: `Order for ${c.order.ticker} cancelled`, detail: c.reason });
+    }
+    if (res.dividends > 0) {
+      this.toast({ tone: 'good', title: 'Dividend paid', detail: `$${res.dividends.toFixed(2)} added to your cash` });
+    }
+    for (const id of res.goals) {
+      const g = GOALS.find((x) => x.id === id);
+      if (g) this.toast({ tone: 'goal', title: `Goal reached: ${g.title}`, detail: g.description });
+    }
+    // Headlines about stocks you own deserve a nudge.
+    for (const n of res.news) {
+      if (n.tickers.some((t) => this.state.holdings[t]) && n.tone !== 'neutral') {
+        this.toast({ tone: n.tone, title: n.tickers.join(', ') + ' in the news', detail: n.headline });
+      }
+    }
+  }
+
+  toast(t: Omit<Toast, 'id'>) {
+    const toast = { ...t, id: this.toastId++ };
+    this.toasts = [...this.toasts.slice(-3), toast];
+    window.setTimeout(() => this.dismiss(toast.id), 5200);
+  }
+
+  dismiss(id: number) {
+    this.toasts = this.toasts.filter((t) => t.id !== id);
+    this.changed();
+  }
+
+  save() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(this.state));
+    } catch {
+      // Storage full or blocked. The game keeps running; it just won't resume.
+    }
+  }
+
+  finishIntro() {
+    this.introSeen = true;
+    localStorage.setItem(INTRO_KEY, '1');
+    this.setSpeed(1);
+  }
+
+  /** Record this run on the leaderboard and start fresh. */
+  retire() {
+    const s = this.state;
+    const nw = netWorth(s);
+    const record: RunRecord = {
+      endedAt: new Date().toISOString(),
+      days: s.day,
+      netWorth: nw,
+      returnPct: nw / s.startingCash - 1,
+      goals: Object.keys(s.goals).length,
+    };
+    this.leaderboard = [...this.leaderboard, record].sort((a, b) => b.returnPct - a.returnPct).slice(0, 10);
+    localStorage.setItem(BOARD_KEY, JSON.stringify(this.leaderboard));
+    this.setSpeed(0);
+    this.state = newGame();
+    this.selected = COMPANIES[0].ticker;
+    this.toasts = [];
+    this.save();
+    this.toast({ tone: 'goal', title: 'Run recorded', detail: `Finished at $${Math.round(nw).toLocaleString('en-US')}. New market, fresh $100,000.` });
+    this.changed();
+    return record;
+  }
+}
+
+export const store = new GameStore();
+
+window.addEventListener('beforeunload', () => store.save());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) store.save();
+});
+
+/** Re-render whenever the game changes. */
+export function useGame() {
+  useSyncExternalStore(store.subscribe, store.getVersion);
+  return store;
+}
