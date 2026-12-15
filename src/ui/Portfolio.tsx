@@ -3,14 +3,16 @@ import { GOALS, businessValue, cancelOrder, coinsValue, dayChange, formatDate, h
 import { useGame } from '../store';
 import { Chart } from './Chart';
 import { dir, money, money0, pct, signedMoney } from './format';
+import { Tips } from './Tips';
 
-const TABS = ['Holdings', 'Orders', 'Trades', 'Goals'] as const;
+const TABS = ['Holdings', 'Orders', 'Trades', 'Tips', 'Goals'] as const;
 
 export function Portfolio({ onPick }: { onPick?: () => void }) {
   const g = useGame();
   const [tab, setTab] = useState<(typeof TABS)[number]>('Holdings');
   const s = g.state;
   const reached = Object.keys(s.goals).length;
+  const openTips = s.insider.tips.filter((t) => t.status === 'open').length;
 
   return (
     <section className="portfolio" aria-label="Your account">
@@ -19,6 +21,8 @@ export function Portfolio({ onPick }: { onPick?: () => void }) {
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
             {t}
             {t === 'Orders' && s.orders.length > 0 && <span className="count">{s.orders.length}</span>}
+            {t === 'Tips' && openTips > 0 && <span className="count">{openTips}</span>}
+            {t === 'Tips' && s.insider.case && <span className="sec-dot" title="Under SEC investigation" />}
             {t === 'Goals' && <span className="count">{reached}/{GOALS.length}</span>}
           </button>
         ))}
@@ -27,6 +31,7 @@ export function Portfolio({ onPick }: { onPick?: () => void }) {
         {tab === 'Holdings' && <Holdings onPick={onPick} />}
         {tab === 'Orders' && <Orders />}
         {tab === 'Trades' && <Trades />}
+        {tab === 'Tips' && <Tips onPick={onPick} />}
         {tab === 'Goals' && <Goals />}
       </div>
     </section>

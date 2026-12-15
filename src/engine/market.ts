@@ -42,7 +42,7 @@ export function marketCap(state: GameState, ticker: string): number {
 /** Cap-weighted index of every listed company, based at 1000. */
 export const INDEX_BASE = COMPANIES.reduce((sum, d) => sum + d.startPrice * d.sharesM, 0);
 
-function indexValue(state: GameState): number {
+export function indexValue(state: GameState): number {
   const total = COMPANIES.reduce((sum, d) => sum + state.companies[d.ticker].price * d.sharesM, 0);
   return (total / INDEX_BASE) * 1000;
 }

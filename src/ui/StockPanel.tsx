@@ -3,6 +3,7 @@ import { COMPANY_BY_TICKER, SECTORS, dayChange, dividendYield, formatDate, marke
 import { useGame } from '../store';
 import { Chart } from './Chart';
 import { bigMoney, dir, money, pct, signedMoney } from './format';
+import { TipNote } from './Tips';
 import { TradeTicket } from './TradeTicket';
 
 const RANGES = [
@@ -83,6 +84,7 @@ export function StockPanel() {
             </div>
           </dl>
           <p className="blurb">{def.blurb}</p>
+          <TipNote ticker={def.ticker} />
           {holding && avg && (
             <p className="position">
               You own <strong>{holding.shares.toLocaleString('en-US')}</strong> shares worth <strong>{money(holding.shares * c.price)}</strong>,{' '}

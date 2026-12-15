@@ -2,6 +2,7 @@ import { ensureBusiness, newBusinessState, stepBusiness } from './business';
 import { COMPANIES } from './companies';
 import { ensureCrypto, newCrypto, stepCrypto, type CoinPost } from './crypto';
 import { checkGoals } from './goals';
+import { ensureInsider, newInsider, stepInsider } from './insider';
 import { ensureJobs, newJobs, stepJobs } from './jobs';
 import { KIT_MOOD_PULL, ensureKitKoin, newKitKoin, stepKitKoin } from './kitkoin';
 import { stepMarket } from './market';
@@ -38,6 +39,7 @@ export function newGame(seed = Math.floor(Math.random() * 2 ** 31)): GameState {
     business: newBusinessState(seed),
     jobs: newJobs(seed),
     kitkoin: undefined as unknown as GameState['kitkoin'],
+    insider: newInsider(seed),
   };
   COMPANIES.forEach((def, i) => {
     state.companies[def.ticker] = {
@@ -75,6 +77,7 @@ export function tick(state: GameState): TickResult {
   ensureBusiness(state);
   ensureJobs(state);
   ensureKitKoin(state);
+  ensureInsider(state);
   const rng = { state: state.rng };
   const { news, dividends } = stepMarket(state, rng);
   state.rng = rng.state;
@@ -85,6 +88,8 @@ export function tick(state: GameState): TickResult {
   const crypto = stepCrypto(state);
   const biz = stepBusiness(state);
   const jobs = stepJobs(state);
+  // Tips that come true hit their stocks after the close, before limit orders are checked.
+  const insider = stepInsider(state, news);
 
   let paid = 0;
   for (const [ticker, perShare] of Object.entries(dividends)) {
@@ -101,7 +106,7 @@ export function tick(state: GameState): TickResult {
   state.netWorthHistory.push(netWorth(state));
 
   const goals = checkGoals(state);
-  return { news, fills, cancelled, dividends: paid, goals, coinPosts: [...kitPosts, ...crypto.posts], ruggedOnYou: crypto.ruggedOnYou, coinFees: crypto.fees, bizNews: biz.news, bizPaid: biz.paid, bizBankrupt: biz.bankrupt, jobEvents: jobs.events };
+  return { news, fills, cancelled, dividends: paid, goals, coinPosts: [...kitPosts, ...crypto.posts], ruggedOnYou: crypto.ruggedOnYou, coinFees: crypto.fees, bizNews: biz.news, bizPaid: biz.paid, bizBankrupt: biz.bankrupt, jobEvents: jobs.events, insiderEvents: insider.events, newTips: insider.tips };
 }
 
 /** Price history index for a given day. */
