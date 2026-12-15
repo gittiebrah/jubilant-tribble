@@ -1,3 +1,4 @@
+import type { BizNews, BusinessState } from './business';
 import type { CoinPost, CryptoState } from './crypto';
 import type { JobEvent, JobsState } from './jobs';
 import type { KitKoinState } from './kitkoin';
@@ -149,6 +150,8 @@ export interface GameState {
   nextId: number;
   /** Meme coins. Missing on saves from before they existed until ensureCrypto runs. */
   crypto: CryptoState;
+  /** The player's own businesses. Missing on older saves until ensureBusiness runs. */
+  business: BusinessState;
   /** Jobs. Missing on saves from before they existed until ensureJobs runs. */
   jobs: JobsState;
   /** KitKoin. Missing on saves from before it existed until ensureKitKoin runs. */
@@ -164,5 +167,9 @@ export interface TickResult {
   coinPosts: CoinPost[];
   ruggedOnYou: string[];
   coinFees: number;
+  bizNews: BizNews[];
+  /** Business payouts to the player today. */
+  bizPaid: number;
+  bizBankrupt: string[];
   jobEvents: JobEvent[];
 }

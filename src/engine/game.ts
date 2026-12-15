@@ -1,3 +1,4 @@
+import { ensureBusiness, newBusinessState, stepBusiness } from './business';
 import { COMPANIES } from './companies';
 import { ensureCrypto, newCrypto, stepCrypto, type CoinPost } from './crypto';
 import { checkGoals } from './goals';
@@ -34,6 +35,7 @@ export function newGame(seed = Math.floor(Math.random() * 2 ** 31)): GameState {
     prehistory: PREHISTORY,
     nextId: 1,
     crypto: undefined as unknown as GameState['crypto'],
+    business: newBusinessState(seed),
     jobs: newJobs(seed),
     kitkoin: undefined as unknown as GameState['kitkoin'],
   };
@@ -70,6 +72,7 @@ export function newGame(seed = Math.floor(Math.random() * 2 ** 31)): GameState {
 /** Advance one trading day: move the market, then settle the player's account. */
 export function tick(state: GameState): TickResult {
   ensureCrypto(state);
+  ensureBusiness(state);
   ensureJobs(state);
   ensureKitKoin(state);
   const rng = { state: state.rng };
@@ -80,6 +83,7 @@ export function tick(state: GameState): TickResult {
   const kitMove = stepKitKoin(state, kitPosts);
   state.crypto.mood += KIT_MOOD_PULL * kitMove;
   const crypto = stepCrypto(state);
+  const biz = stepBusiness(state);
   const jobs = stepJobs(state);
 
   let paid = 0;
@@ -97,7 +101,7 @@ export function tick(state: GameState): TickResult {
   state.netWorthHistory.push(netWorth(state));
 
   const goals = checkGoals(state);
-  return { news, fills, cancelled, dividends: paid, goals, coinPosts: [...kitPosts, ...crypto.posts], ruggedOnYou: crypto.ruggedOnYou, coinFees: crypto.fees, jobEvents: jobs.events };
+  return { news, fills, cancelled, dividends: paid, goals, coinPosts: [...kitPosts, ...crypto.posts], ruggedOnYou: crypto.ruggedOnYou, coinFees: crypto.fees, bizNews: biz.news, bizPaid: biz.paid, bizBankrupt: biz.bankrupt, jobEvents: jobs.events };
 }
 
 /** Price history index for a given day. */

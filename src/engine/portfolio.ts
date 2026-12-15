@@ -1,3 +1,4 @@
+import { businessValue } from './business';
 import { coinsValue } from './crypto';
 import { kitValue } from './kitkoin';
 import type { GameState, LimitOrder, Side, Trade } from './types';
@@ -15,7 +16,7 @@ export function holdingsValue(state: GameState): number {
 }
 
 export function netWorth(state: GameState): number {
-  return state.cash + holdingsValue(state) + coinsValue(state) + kitValue(state);
+  return state.cash + holdingsValue(state) + coinsValue(state) + kitValue(state) + businessValue(state);
 }
 
 /** Cash promised to open buy orders. */

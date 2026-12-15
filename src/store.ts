@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { COMPANIES, GOALS, KIT_TICKER, ensureCrypto, ensureJobs, ensureKitKoin, newGame, netWorth, tick, type GameState, type TickResult } from './engine';
+import { COMPANIES, GOALS, KIT_TICKER, ensureBusiness, ensureCrypto, ensureJobs, ensureKitKoin, newGame, netWorth, tick, type GameState, type TickResult } from './engine';
 
 const SAVE_KEY = 'open-outcry.save.v1';
 const BOARD_KEY = 'open-outcry.leaderboard.v1';
@@ -13,7 +13,7 @@ export const SPEEDS = [
   { label: '10×', ms: 160 },
 ] as const;
 
-export type Mode = 'stocks' | 'coins' | 'jobs';
+export type Mode = 'stocks' | 'coins' | 'jobs' | 'business';
 
 export type Toast = { id: number; tone: 'good' | 'bad' | 'neutral' | 'goal'; title: string; detail?: string };
 
@@ -49,6 +49,7 @@ function loadSave(): GameState | null {
     const s = JSON.parse(raw) as GameState;
     if (s.version !== 1) return null;
     ensureCrypto(s);
+    ensureBusiness(s);
     ensureJobs(s);
     ensureKitKoin(s);
     return s;
@@ -71,6 +72,8 @@ class GameStore {
   mode: Mode = 'stocks';
   /** Coin on screen in coin mode. null shows the launch form. */
   selectedCoin: string | null = KIT_TICKER;
+  /** Business on screen in business mode. null shows the start form. */
+  selectedBiz: string | null = this.state.business.list.find((b) => b.status === 'open')?.ticker ?? null;
   speed = 0;
   toasts: Toast[] = [];
   introSeen = read(INTRO_KEY) === '1';
@@ -106,6 +109,11 @@ class GameStore {
 
   selectCoin(ticker: string | null) {
     this.selectedCoin = ticker;
+    this.changed();
+  }
+
+  selectBiz(ticker: string | null) {
+    this.selectedBiz = ticker;
     this.changed();
   }
 
@@ -151,6 +159,15 @@ class GameStore {
       if (!p.ticker || p.tone === 'neutral' || res.ruggedOnYou.includes(p.ticker)) continue;
       const mine = this.state.crypto.coins.find((c) => c.ticker === p.ticker)?.mine;
       if (mine || this.state.crypto.bags[p.ticker]) this.toast({ tone: p.tone, title: `${p.author} on $${p.ticker}`, detail: p.text });
+    }
+    // Your businesses: fads, reviews and trouble get a nudge. Paydays get one toast for all of them.
+    for (const n of res.bizNews) {
+      if (n.tone !== 'neutral' && !n.text.startsWith('Payday')) {
+        this.toast({ tone: n.tone, title: res.bizBankrupt.includes(n.ticker) ? `${n.ticker} went bankrupt` : `${n.ticker} news`, detail: n.text });
+      }
+    }
+    if (res.bizPaid >= 1) {
+      this.toast({ tone: 'good', title: 'Payday', detail: `Your businesses paid you $${res.bizPaid.toLocaleString('en-US', { maximumFractionDigits: 0 })} this week.` });
     }
     // Headlines about stocks you own deserve a nudge.
     for (const n of res.news) {
@@ -198,6 +215,7 @@ class GameStore {
     this.state = newGame();
     this.selected = COMPANIES[0].ticker;
     this.selectedCoin = null;
+    this.selectedBiz = null;
     this.toasts = [];
     this.save();
     this.toast({ tone: 'goal', title: 'Run recorded', detail: `Finished at $${Math.round(nw).toLocaleString('en-US')}. New market, fresh $100,000.` });
