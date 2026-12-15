@@ -288,7 +288,7 @@ export function fundamentalValue(b: Business): number {
   // Profits earn a multiple; losses count against the company, but less harshly.
   // Investors trust a track record, so a young business is valued mostly on what it owns.
   const trust = Math.min(1, b.profits.length / TRACK_RECORD_DAYS);
-  const earnings = (yearly >= 0 ? yearly * PROFIT_MULTIPLE : yearly * 1.5) * trust;
+  const earnings = (yearly >= 0 ? yearly * PROFIT_MULTIPLE : yearly * 0.5) * trust;
   return Math.max(b.assets * 0.15, b.treasury + b.assets + earnings);
 }
 

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { COMPANIES, GOALS, KIT_TICKER, ensureBusiness, ensureCrypto, ensureKitKoin, newGame, netWorth, tick, type GameState, type TickResult } from './engine';
+import { COMPANIES, GOALS, KIT_TICKER, ensureBusiness, ensureCrypto, ensureJobs, ensureKitKoin, newGame, netWorth, tick, type GameState, type TickResult } from './engine';
 
 const SAVE_KEY = 'open-outcry.save.v1';
 const BOARD_KEY = 'open-outcry.leaderboard.v1';
@@ -13,7 +13,7 @@ export const SPEEDS = [
   { label: '10×', ms: 160 },
 ] as const;
 
-export type Mode = 'stocks' | 'coins' | 'business';
+export type Mode = 'stocks' | 'coins' | 'jobs' | 'business';
 
 export type Toast = { id: number; tone: 'good' | 'bad' | 'neutral' | 'goal'; title: string; detail?: string };
 
@@ -50,6 +50,7 @@ function loadSave(): GameState | null {
     if (s.version !== 1) return null;
     ensureCrypto(s);
     ensureBusiness(s);
+    ensureJobs(s);
     ensureKitKoin(s);
     return s;
   } catch {
@@ -152,6 +153,7 @@ class GameStore {
     for (const t of res.ruggedOnYou) {
       this.toast({ tone: 'bad', title: `$${t} got rugged`, detail: 'The dev pulled the money out. Your bag is worth nothing now.' });
     }
+    for (const e of res.jobEvents) this.toast({ tone: e.tone, title: e.title, detail: e.detail });
     // Bro chatter about coins you launched or hold.
     for (const p of res.coinPosts) {
       if (!p.ticker || p.tone === 'neutral' || res.ruggedOnYou.includes(p.ticker)) continue;

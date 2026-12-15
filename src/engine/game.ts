@@ -2,6 +2,7 @@ import { ensureBusiness, newBusinessState, stepBusiness } from './business';
 import { COMPANIES } from './companies';
 import { ensureCrypto, newCrypto, stepCrypto, type CoinPost } from './crypto';
 import { checkGoals } from './goals';
+import { ensureJobs, newJobs, stepJobs } from './jobs';
 import { KIT_MOOD_PULL, ensureKitKoin, newKitKoin, stepKitKoin } from './kitkoin';
 import { stepMarket } from './market';
 import { netWorth, processLimitOrders } from './portfolio';
@@ -35,6 +36,7 @@ export function newGame(seed = Math.floor(Math.random() * 2 ** 31)): GameState {
     nextId: 1,
     crypto: undefined as unknown as GameState['crypto'],
     business: newBusinessState(seed),
+    jobs: newJobs(seed),
     kitkoin: undefined as unknown as GameState['kitkoin'],
   };
   COMPANIES.forEach((def, i) => {
@@ -71,6 +73,7 @@ export function newGame(seed = Math.floor(Math.random() * 2 ** 31)): GameState {
 export function tick(state: GameState): TickResult {
   ensureCrypto(state);
   ensureBusiness(state);
+  ensureJobs(state);
   ensureKitKoin(state);
   const rng = { state: state.rng };
   const { news, dividends } = stepMarket(state, rng);
@@ -81,6 +84,7 @@ export function tick(state: GameState): TickResult {
   state.crypto.mood += KIT_MOOD_PULL * kitMove;
   const crypto = stepCrypto(state);
   const biz = stepBusiness(state);
+  const jobs = stepJobs(state);
 
   let paid = 0;
   for (const [ticker, perShare] of Object.entries(dividends)) {
@@ -97,7 +101,7 @@ export function tick(state: GameState): TickResult {
   state.netWorthHistory.push(netWorth(state));
 
   const goals = checkGoals(state);
-  return { news, fills, cancelled, dividends: paid, goals, coinPosts: [...kitPosts, ...crypto.posts], ruggedOnYou: crypto.ruggedOnYou, coinFees: crypto.fees, bizNews: biz.news, bizPaid: biz.paid, bizBankrupt: biz.bankrupt };
+  return { news, fills, cancelled, dividends: paid, goals, coinPosts: [...kitPosts, ...crypto.posts], ruggedOnYou: crypto.ruggedOnYou, coinFees: crypto.fees, bizNews: biz.news, bizPaid: biz.paid, bizBankrupt: biz.bankrupt, jobEvents: jobs.events };
 }
 
 /** Price history index for a given day. */

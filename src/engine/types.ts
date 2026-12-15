@@ -1,5 +1,6 @@
 import type { BizNews, BusinessState } from './business';
 import type { CoinPost, CryptoState } from './crypto';
+import type { JobEvent, JobsState } from './jobs';
 import type { KitKoinState } from './kitkoin';
 
 export type SectorId = 'tech' | 'energy' | 'consumer' | 'health' | 'finance' | 'industrials';
@@ -151,6 +152,8 @@ export interface GameState {
   crypto: CryptoState;
   /** The player's own businesses. Missing on older saves until ensureBusiness runs. */
   business: BusinessState;
+  /** Jobs. Missing on saves from before they existed until ensureJobs runs. */
+  jobs: JobsState;
   /** KitKoin. Missing on saves from before it existed until ensureKitKoin runs. */
   kitkoin: KitKoinState;
 }
@@ -168,4 +171,5 @@ export interface TickResult {
   /** Business payouts to the player today. */
   bizPaid: number;
   bizBankrupt: string[];
+  jobEvents: JobEvent[];
 }
