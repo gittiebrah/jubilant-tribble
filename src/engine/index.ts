@@ -11,3 +11,4 @@ export * from './business';
 export * from './jobs';
 export * from './kitkoin';
 export * from './insider';
+export * from './lifestyle';

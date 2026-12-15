@@ -11,6 +11,7 @@
  *
  * Crypto runs on its own random stream so it never changes the stock market.
  */
+import { lifestylePerks } from './lifestyle';
 import { chance, createRng, normal, pick, randInt, uniform, type Rng } from './rng';
 import type { GameState } from './types';
 
@@ -338,6 +339,8 @@ export function stepCrypto(state: GameState): CryptoStepResult {
   const pull = state.market?.regime === 'bear' ? -0.006 : 0.002;
   cs.mood += 0.05 * normal(rng) - 0.06 * cs.mood + pull;
   const mood = Math.exp(cs.mood);
+  // Flashy cars, yachts and parties keep people talking about your coins.
+  const flex = 1 + lifestylePerks(state).coinHype;
 
   for (const c of cs.coins) {
     if (c.status !== 'live') {
@@ -367,7 +370,7 @@ export function stepCrypto(state: GameState): CryptoStepResult {
 
     // Hype.
     if (c.mine) {
-      const base = ownHypeBaseline(age) * (1 + 0.12 * cs.reputation);
+      const base = ownHypeBaseline(age) * (1 + 0.12 * cs.reputation) * flex;
       c.hype = base + (c.hype - base) * 0.78;
       if (chance(rng, 0.025 + 0.01 * Math.max(0, cs.reputation))) {
         c.hype += uniform(rng, 0.6, 1.4);
@@ -617,8 +620,9 @@ export function launchCoin(state: GameState, input: LaunchInput): CoinResult {
   return { ok: true, usd: input.devBuy, tokens, message: `$${ticker} is live. Now get people talking about it.` };
 }
 
-export function kolCost(c: MemeCoin): number {
-  return Math.round(KOL_BASE_COST + coinMcap(c) * 0.01);
+/** What an influencer charges. Your lifestyle can get you a discount (0.2 = 20% off). */
+export function kolCost(c: MemeCoin, discount = 0): number {
+  return Math.round((KOL_BASE_COST + coinMcap(c) * 0.01) * (1 - discount));
 }
 
 export function canPostToday(state: GameState, c: MemeCoin): boolean {
@@ -633,16 +637,17 @@ export function shillCoin(state: GameState, ticker: string, kind: 'post' | 'kol'
   if (c.status !== 'live') return { ok: false, error: `$${ticker} is ${c.status}.` };
   const rng = { state: cs.rng };
   const trust = 1 + 0.15 * cs.reputation;
+  const perks = lifestylePerks(state);
   let msg: string;
   if (kind === 'post') {
     if (!canPostToday(state, c)) return { ok: false, error: "You already posted today. Posting twice looks desperate." };
     c.lastPostDay = state.day;
     // The same dev posting about the same coin gets old.
-    const lift = uniform(rng, 0.12, 0.3) * trust * Math.exp(-(state.day - c.launchDay) / 40);
+    const lift = uniform(rng, 0.12, 0.3) * trust * (1 + perks.coinHype) * Math.exp(-(state.day - c.launchDay) / 40);
     c.hype += lift;
     msg = `You posted about $${ticker}. A few bros noticed.`;
   } else {
-    const cost = kolCost(c);
+    const cost = kolCost(c, perks.kolDiscount);
     if (cost > state.cash) { cs.rng = rng.state; return { ok: false, error: 'Not enough cash to pay an influencer.' }; }
     state.cash -= cost;
     const flop = chance(rng, 0.2);

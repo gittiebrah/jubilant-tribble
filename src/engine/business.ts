@@ -13,6 +13,7 @@
  * Businesses run on their own random stream so they never change the stock
  * market or the meme coins.
  */
+import { lifestylePerks } from './lifestyle';
 import { chance, createRng, normal, pick, randInt, uniform, type Rng } from './rng';
 import type { GameState } from './types';
 
@@ -379,9 +380,10 @@ export function estimateDay(b: Business, economy = 1, noise?: (id: string) => nu
   return { revenue, costOfGoods: cogs, fixed, profit: revenue - cogs - fixed, turnedAway: Math.max(0, total - cap), lines };
 }
 
-/** Shoppers spend less in a bear market. */
+/** Shoppers spend less in a bear market, and more when the owner is famous. */
 export function economyFactor(state: GameState): number {
-  return state.market?.regime === 'bear' ? 0.88 : 1;
+  // A famous owner draws a crowd: lifestyle perks add customers.
+  return (state.market?.regime === 'bear' ? 0.88 : 1) * (1 + lifestylePerks(state).bizDemand);
 }
 
 // ---------- Starting and running ----------

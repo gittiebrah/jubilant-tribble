@@ -550,7 +550,7 @@ td small { font-size: var(--t-xs); }
   white-space: nowrap;
 }
 .kit-quote:hover { color: var(--bar-strong); text-decoration: underline; }
-@media (max-width: 1640px) { .kit-quote.extra { display: none; } }
+@media (max-width: 1760px) { .kit-quote.extra { display: none; } }
 .coin-status.rugged { color: var(--down); }
 .board-row[aria-current='true'] .coin-status { color: var(--bar-muted); }
 .coin-empty { padding: 6px 18px; }
@@ -758,11 +758,13 @@ td small { font-size: var(--t-xs); }
 .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
 .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--sheet); box-shadow: 0 0 0 1px var(--rule); padding: 0; }
 .swatch[aria-checked='true'] { box-shadow: 0 0 0 2.5px var(--ink); }
-@media (max-width: 1500px) and (min-width: 1061px) { .worth-coins { display: none; } .topbar { gap: 22px; } }
+@media (max-width: 1600px) and (min-width: 1061px) { .worth-coins { display: none; } .topbar { gap: 22px; } }
+/* The extra net worth lines (coins, business, stuff) only fit on one row on very wide screens. */
+@media (max-width: 1880px) and (min-width: 1601px) { .worth-coins { display: none; } }
 @media (max-width: 1320px) { .biz-types { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .biz-types { grid-template-columns: 1fr; } }
 
-@media (max-width: 1320px) and (min-width: 1061px) {
+@media (max-width: 1600px) and (min-width: 1061px) {
   .topbar { gap: 18px; padding: 0 18px; }
   .speed-btn { padding: 7px 10px; min-width: 40px; }
   .mode button { padding: 7px 9px; }
@@ -770,8 +772,8 @@ td small { font-size: var(--t-xs); }
   .worth-coins { display: none; }
 }
 
-/* The market buttons don't fit on one row below about 1320px, so the top bar takes two. */
-@media (max-width: 1320px) and (min-width: 1061px) {
+/* The five mode buttons don't fit on one row below about 1600px (once net worth runs to millions), so the top bar takes two. */
+@media (max-width: 1600px) and (min-width: 1061px) {
   :root { --topbar-h: 128px; }
   .topbar {
     grid-template-columns: auto auto 1fr;
@@ -837,9 +839,11 @@ td small { font-size: var(--t-xs); }
   .speed-btn { padding: 6px 10px; min-width: 0; }
   .speed-btn.step { margin-left: 6px; }
   .topbar { grid-template-columns: auto 1fr; grid-template-areas: 'word clock' 'mode mode' 'controls controls' 'worth worth'; }
-  .mode button { flex: 1; }
+  .mode { display: grid; grid-template-columns: repeat(5, auto); min-width: 0; }
+  .mode button { padding: 7px 5px; font-size: var(--t-xs); font-stretch: 96%; }
+  .mode button + button { border-left: 1px solid var(--bar-line); }
   .controls { justify-content: space-between; }
-  .worth { justify-self: stretch; justify-content: space-between; text-align: left; }
+  .worth { justify-self: stretch; justify-content: space-between; text-align: left; flex-wrap: wrap; gap: 8px 18px; }
   .worth > div:last-child { text-align: right; }
   .stock-head { grid-template-columns: auto 1fr; }
   .launch-head { grid-template-columns: 1fr; gap: 10px; }
@@ -860,3 +864,16 @@ td small { font-size: var(--t-xs); }
   .toast:not(:nth-last-child(-n + 2)) { display: none; }
   .toast { padding: 8px 30px 8px 12px; }
 }
+
+/* ---------- Lifestyle ---------- */
+.lux-status { border-top-color: var(--gold); }
+.lux-perks { display: grid; gap: 8px; font-size: var(--t-sm); }
+.lux-perks p { margin: 0; font-size: var(--t-sm); }
+.job-tags li.perk { color: var(--gold-ink); border-color: var(--gold); background: transparent; }
+.lux-party { gap: 8px; }
+.lux-party .apply-btn { margin-top: 2px; }
+.lux-cat + .lux-cat { margin-top: 26px; }
+.lux-cat-title { margin: 16px 0 0; font-size: var(--t-sm); font-weight: 750; font-stretch: 108%; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); }
+.lux-cat .job-list { margin-top: 6px; }
+.lux-owned { color: var(--ink-2); }
+.lux .job-post-side .link-btn { font-size: var(--t-xs); }

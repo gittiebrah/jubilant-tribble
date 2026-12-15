@@ -4,6 +4,7 @@ import { ensureCrypto, newCrypto, stepCrypto, type CoinPost } from './crypto';
 import { checkGoals } from './goals';
 import { ensureInsider, newInsider, stepInsider } from './insider';
 import { ensureJobs, newJobs, stepJobs } from './jobs';
+import { ensureLifestyle, newLifestyle, stepLifestyle } from './lifestyle';
 import { KIT_MOOD_PULL, ensureKitKoin, newKitKoin, stepKitKoin } from './kitkoin';
 import { stepMarket } from './market';
 import { netWorth, processLimitOrders } from './portfolio';
@@ -40,6 +41,7 @@ export function newGame(seed = Math.floor(Math.random() * 2 ** 31)): GameState {
     jobs: newJobs(seed),
     kitkoin: undefined as unknown as GameState['kitkoin'],
     insider: newInsider(seed),
+    lifestyle: newLifestyle(seed),
   };
   COMPANIES.forEach((def, i) => {
     state.companies[def.ticker] = {
@@ -78,6 +80,7 @@ export function tick(state: GameState): TickResult {
   ensureJobs(state);
   ensureKitKoin(state);
   ensureInsider(state);
+  ensureLifestyle(state);
   const rng = { state: state.rng };
   const { news, dividends } = stepMarket(state, rng);
   state.rng = rng.state;
@@ -90,6 +93,8 @@ export function tick(state: GameState): TickResult {
   const jobs = stepJobs(state);
   // Tips that come true hit their stocks after the close, before limit orders are checked.
   const insider = stepInsider(state, news);
+  // Upkeep is paid last, after the day's income, so a payday can cover it.
+  const life = stepLifestyle(state);
 
   let paid = 0;
   for (const [ticker, perShare] of Object.entries(dividends)) {
@@ -106,7 +111,7 @@ export function tick(state: GameState): TickResult {
   state.netWorthHistory.push(netWorth(state));
 
   const goals = checkGoals(state);
-  return { news, fills, cancelled, dividends: paid, goals, coinPosts: [...kitPosts, ...crypto.posts], ruggedOnYou: crypto.ruggedOnYou, coinFees: crypto.fees, bizNews: biz.news, bizPaid: biz.paid, bizBankrupt: biz.bankrupt, jobEvents: jobs.events, insiderEvents: insider.events, newTips: insider.tips };
+  return { news, fills, cancelled, dividends: paid, goals, coinPosts: [...kitPosts, ...crypto.posts], ruggedOnYou: crypto.ruggedOnYou, coinFees: crypto.fees, bizNews: biz.news, bizPaid: biz.paid, bizBankrupt: biz.bankrupt, jobEvents: jobs.events, insiderEvents: insider.events, newTips: insider.tips, lifestyleEvents: life.events, upkeep: life.upkeep };
 }
 
 /** Price history index for a given day. */
