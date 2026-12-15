@@ -40,6 +40,12 @@ export const GOALS: Goal[] = [
   { id: 'first-job', title: 'Clocked in', description: 'Get hired for a job.', check: (s) => (s.jobs?.experience ?? 0) > 0 },
   { id: 'promoted', title: 'Moving up', description: 'Earn a promotion at work.', check: (s) => (s.jobs?.promotions ?? 0) > 0 },
   { id: 'six-figures', title: 'Six-figure salary', description: 'Land a job that pays $100,000 a year or more.', check: (s) => (s.jobs?.current?.salary ?? 0) >= 100_000 },
+  {
+    id: 'tip-hit', title: 'Heard it first', description: 'Profit from a tip before the news breaks.',
+    check: (s) => (s.insider?.tips ?? []).some((t) => (t.profit ?? 0) > 0 && !t.reported),
+  },
+  { id: 'whistle', title: 'Whistleblower', description: 'Collect an SEC award for reporting a tip.', check: (s) => (s.insider?.awards ?? 0) > 0 },
+  { id: 'sec-cleared', title: 'Nothing to see here', description: 'Get cleared in an SEC investigation.', check: (s) => (s.insider?.cleared ?? 0) > 0 },
   { id: 'nw-150k', title: 'Six figures and change', description: 'Reach a net worth of $150,000.', check: worth(150_000) },
   { id: 'nw-250k', title: 'Quarter million', description: 'Reach a net worth of $250,000.', check: worth(250_000) },
   { id: 'nw-500k', title: 'Half a million', description: 'Reach a net worth of $500,000.', check: worth(500_000) },

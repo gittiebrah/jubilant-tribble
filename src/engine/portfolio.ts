@@ -71,6 +71,13 @@ function fill(state: GameState, ticker: string, side: Side, shares: number, pric
   return { ok: true, trade: recordTrade(state, { ticker, side, shares, price, viaLimit, realized, realizedPct: price / avg - 1 }) };
 }
 
+const BAN_MSG = 'The SEC has barred you from buying stocks for now. You can still sell.';
+
+/** Checked here rather than imported from insider.ts to keep the import graph simple. */
+function banned(state: GameState): boolean {
+  return (state.insider?.banUntil ?? 0) > state.day;
+}
+
 function validShares(shares: number): string | null {
   if (!Number.isInteger(shares) || shares <= 0) return 'Enter a whole number of shares.';
   return null;
@@ -81,6 +88,7 @@ export function marketOrder(state: GameState, ticker: string, side: Side, shares
   const bad = validShares(shares);
   if (bad) return { ok: false, error: bad };
   if (side === 'buy') {
+    if (banned(state)) return { ok: false, error: BAN_MSG };
     const price = buyPrice(state, ticker);
     if (shares * price > state.cash - reservedCash(state) + 1e-9) {
       return { ok: false, error: 'Not enough free cash. Some may be set aside for open buy orders.' };
@@ -98,6 +106,7 @@ export function placeLimitOrder(state: GameState, ticker: string, side: Side, sh
   if (bad) return { ok: false, error: bad };
   if (!(limit > 0)) return { ok: false, error: 'Enter a limit price above zero.' };
   limit = round2(limit);
+  if (side === 'buy' && banned(state)) return { ok: false, error: BAN_MSG };
   if (side === 'buy' && shares * limit > state.cash - reservedCash(state) + 1e-9) {
     return { ok: false, error: 'Not enough free cash to cover this order at your limit price.' };
   }

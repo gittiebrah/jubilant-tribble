@@ -1,5 +1,6 @@
 import type { BizNews, BusinessState } from './business';
 import type { CoinPost, CryptoState } from './crypto';
+import type { InsiderEvent, InsiderState, Tip } from './insider';
 import type { JobEvent, JobsState } from './jobs';
 import type { KitKoinState } from './kitkoin';
 import type { LifestyleEvent, LifestyleState } from './lifestyle';
@@ -157,6 +158,8 @@ export interface GameState {
   jobs: JobsState;
   /** KitKoin. Missing on saves from before it existed until ensureKitKoin runs. */
   kitkoin: KitKoinState;
+  /** Insider tips and the SEC. Missing on older saves until ensureInsider runs. */
+  insider: InsiderState;
   /** Cars, homes, yachts and the rest. Missing on older saves until ensureLifestyle runs. */
   lifestyle: LifestyleState;
 }
@@ -175,6 +178,9 @@ export interface TickResult {
   bizPaid: number;
   bizBankrupt: string[];
   jobEvents: JobEvent[];
+  insiderEvents: InsiderEvent[];
+  /** Tips that arrived on their own today. */
+  newTips: Tip[];
   lifestyleEvents: LifestyleEvent[];
   /** Upkeep and repairs paid today. */
   upkeep: number;

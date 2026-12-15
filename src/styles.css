@@ -601,6 +601,60 @@ td small { font-size: var(--t-xs); }
 .post-text { margin-top: 4px; font-size: var(--t-sm); line-height: 1.4; }
 .news-empty { padding: 8px 18px; }
 
+/* ---------- Tips and the SEC ---------- */
+.tips { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.tips-main { display: grid; gap: 22px; }
+.tips-h { font-size: var(--t-sm); font-weight: 750; font-stretch: 110%; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 8px; }
+.tip-list, .tip-done, .contact-list { list-style: none; margin: 0; padding: 0; }
+.tip-list { display: grid; gap: 10px; }
+.tip-card { background: var(--card); border: 1px solid var(--rule); border-left: 4px solid var(--ink-3); border-radius: 6px; padding: 10px 14px 12px; display: grid; gap: 6px; justify-items: start; }
+.tip-card.inside { border-left-color: var(--down); }
+.tip-meta, .tip-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: var(--t-xs); }
+.tip-from { font-weight: 700; color: var(--ink-2); }
+.tip-text { margin: 0; font-size: var(--t-md); font-weight: 600; line-height: 1.35; }
+.tip-acted { font-weight: 650; color: var(--gold-ink); }
+.tip-reported { margin: 0; font-size: var(--t-xs); color: var(--ink-2); font-weight: 600; }
+.tier { font-size: 11px; font-weight: 750; font-stretch: 110%; text-transform: uppercase; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 3px; white-space: nowrap; }
+.tier.inside { background: var(--down-wash); color: var(--down); }
+.tier.chatter { background: var(--hover); color: var(--ink-2); }
+.tip-done li { display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; gap: 10px; padding: 7px 0; border-top: 1px solid var(--rule-soft); font-size: var(--t-sm); color: var(--ink-2); }
+.tip-result { font-size: var(--t-xs); font-weight: 700; }
+.tip-result.hit { color: var(--up); }
+.tip-result.miss { color: var(--ink-3); }
+.sec { background: var(--sheet); border: 1px solid var(--rule); border-top: 4px solid var(--ink); border-radius: 6px; padding: 12px 16px 14px; display: grid; gap: 10px; }
+.sec.open { border-top-color: var(--down-fill); background: var(--down-wash); }
+.sec .tips-h { margin: 0; }
+.sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.sec-label { font-weight: 750; font-size: var(--t-sm); }
+.sec-label.good { color: var(--up); }
+.sec-label.neutral { color: var(--gold-ink); }
+.sec-label.bad { color: var(--down); }
+.heat { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; font-size: var(--t-xs); }
+.heat-bar { height: 8px; background: var(--rule-soft); border-radius: 4px; overflow: hidden; }
+.heat-bar span { display: block; height: 100%; background: var(--down-fill); border-radius: 4px; transition: width 0.3s; }
+.sec-ban { margin: 0; font-weight: 650; color: var(--down); font-size: var(--t-sm); }
+.sec-case { display: grid; gap: 8px; font-size: var(--t-sm); }
+.sec-case p { margin: 0; }
+.sec-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sec-totals { margin: 0; font-size: var(--t-sm); color: var(--ink-2); }
+.small { font-size: var(--t-xs); margin: 0; }
+.sec-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--down-fill); margin-left: 6px; vertical-align: middle; }
+.contact-list li { padding: 10px 0 12px; border-top: 1px solid var(--rule-soft); display: grid; gap: 4px; justify-items: start; }
+.contact-list li.gone { opacity: 0.55; }
+.contact-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.contact-role { margin: 0; font-size: var(--t-sm); color: var(--ink-2); }
+.contact-rec { margin: 0; font-size: var(--t-xs); }
+.contact-list .dev-btn { padding: 6px 10px; font-size: var(--t-sm); margin-top: 4px; }
+.tip-note { margin: 12px 0 0; max-width: 60ch; padding: 8px 12px; border-left: 4px solid var(--ink-3); background: var(--card); border-radius: 0 6px 6px 0; font-size: var(--t-sm); }
+.tip-note.inside { border-left-color: var(--down); }
+@media (max-width: 1320px) { .tips { grid-template-columns: 1fr; } }
+@media (max-width: 620px) {
+  .tabs { gap: 16px; overflow-x: auto; }
+  .tabs button { white-space: nowrap; }
+  .tip-done li { grid-template-columns: 70px minmax(0, 1fr); }
+  .tip-done li > :last-child:not(:nth-child(2)) { grid-column: 2; }
+}
+
 /* ---------- Jobs ---------- */
 .floor-jobs { display: block; overflow-y: auto; }
 .jobs {
