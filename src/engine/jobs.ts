@@ -7,6 +7,7 @@
  * never changes the stock market.
  */
 import { COMPANIES } from './companies';
+import { lifestylePerks } from './lifestyle';
 import { chance, createRng, normal, randInt, uniform, type Rng } from './rng';
 import type { GameState } from './types';
 
@@ -218,7 +219,9 @@ export function hireOdds(state: GameState, job: JobDef): number {
   const extra = js.experience - job.needExperience;
   let p = 0.7 + Math.min(0.2, (extra / REVIEW_PERIOD) * 0.05);
   if (js.current) p += 0.05;
-  return Math.min(0.95, p);
+  // A good car, a good watch and the right address help in the room.
+  p += lifestylePerks(state).hireOdds;
+  return Math.min(0.97, p);
 }
 
 export function canApply(state: GameState, jobId: string, worth: number): Eligibility {
@@ -315,7 +318,7 @@ function review(state: GameState, rng: Rng, emp: Employment, out: JobEvent[]) {
   const js = state.jobs;
   const job = findJob(emp.jobId)!;
   const ret = employerReturn(state, job);
-  const perf = normal(rng) * 0.7 + Math.max(-1, Math.min(1, ret * 3));
+  const perf = normal(rng) * 0.7 + Math.max(-1, Math.min(1, ret * 3)) + lifestylePerks(state).review;
   const rating: Rating = perf > 0.75 ? 'exceeds' : perf > -0.9 ? 'meets' : 'below';
   emp.lastRating = rating;
   emp.nextReview = state.day + REVIEW_PERIOD;

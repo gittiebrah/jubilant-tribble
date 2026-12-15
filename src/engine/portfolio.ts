@@ -1,6 +1,7 @@
 import { businessValue } from './business';
 import { coinsValue } from './crypto';
 import { kitValue } from './kitkoin';
+import { lifestyleValue } from './lifestyle';
 import type { GameState, LimitOrder, Side, Trade } from './types';
 
 /** Half the bid-ask spread. Buyers pay a little above the last price, sellers get a little below. */
@@ -16,7 +17,7 @@ export function holdingsValue(state: GameState): number {
 }
 
 export function netWorth(state: GameState): number {
-  return state.cash + holdingsValue(state) + coinsValue(state) + kitValue(state) + businessValue(state);
+  return state.cash + holdingsValue(state) + coinsValue(state) + kitValue(state) + businessValue(state) + lifestyleValue(state);
 }
 
 /** Cash promised to open buy orders. */
