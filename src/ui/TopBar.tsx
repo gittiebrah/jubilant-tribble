@@ -1,5 +1,6 @@
 import { formatDate, netWorth } from '../engine';
 import { SPEEDS, useGame } from '../store';
+import { setTheme, useTheme } from '../theme';
 import { dir, money, money0, pct } from './format';
 
 export function TopBar() {
@@ -24,20 +25,23 @@ export function TopBar() {
         <div className="clock-sub"><span>Day {s.day}</span><span>Outcry 14 index {idx[idx.length - 1].toFixed(1)} <span className={dir(idxChange)}>{pct(idxChange)}</span></span></div>
       </div>
 
-      <div className="speed" role="group" aria-label="Game speed">
-        {SPEEDS.map((sp, i) => (
-          <button
-            key={sp.label}
-            className="speed-btn"
-            aria-pressed={g.speed === i}
-            onClick={() => g.setSpeed(i)}
-          >
-            {sp.label}
+      <div className="controls">
+        <div className="speed" role="group" aria-label="Game speed">
+          {SPEEDS.map((sp, i) => (
+            <button
+              key={sp.label}
+              className="speed-btn"
+              aria-pressed={g.speed === i}
+              onClick={() => g.setSpeed(i)}
+            >
+              {sp.label}
+            </button>
+          ))}
+          <button className="speed-btn step" onClick={() => g.step()} disabled={g.speed !== 0} title="Advance one trading day">
+            Next day
           </button>
-        ))}
-        <button className="speed-btn step" onClick={() => g.step()} disabled={g.speed !== 0} title="Advance one trading day">
-          Next day
-        </button>
+        </div>
+        <ThemeToggle />
       </div>
 
       <dl className="worth">
@@ -52,5 +56,29 @@ export function TopBar() {
         </div>
       </dl>
     </header>
+  );
+}
+
+function ThemeToggle() {
+  const theme = useTheme();
+  const next = theme === 'dark' ? 'light' : 'dark';
+  return (
+    <button
+      className="theme-btn"
+      onClick={() => setTheme(next)}
+      aria-label={`Switch to ${next} mode`}
+      title={`Switch to ${next} mode`}
+    >
+      {theme === 'dark' ? (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5" />
+          <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+          <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" />
+        </svg>
+      )}
+    </button>
   );
 }
