@@ -1,4 +1,4 @@
-import { coinsValue, formatDate, netWorth } from '../engine';
+import { businessValue, coinsValue, formatDate, netWorth } from '../engine';
 import { SPEEDS, useGame } from '../store';
 import { setTheme, useTheme } from '../theme';
 import { dir, money, money0, pct } from './format';
@@ -23,6 +23,7 @@ export function TopBar() {
       <div className="mode" role="group" aria-label="Market">
         <button aria-pressed={g.mode === 'stocks'} onClick={() => g.setMode('stocks')}>Stocks</button>
         <button aria-pressed={g.mode === 'coins'} onClick={() => g.setMode('coins')}>Meme coins</button>
+        <button aria-pressed={g.mode === 'business'} onClick={() => g.setMode('business')}>Business</button>
       </div>
 
       <div className="clock">
@@ -59,6 +60,12 @@ export function TopBar() {
           <div className="worth-coins">
             <dt>In coins</dt>
             <dd className="worth-cash">{money0(coinsValue(s))}</dd>
+          </div>
+        )}
+        {businessValue(s) > 0.5 && (
+          <div className="worth-coins">
+            <dt>In business</dt>
+            <dd className="worth-cash">{money0(businessValue(s))}</dd>
           </div>
         )}
         <div>

@@ -16,6 +16,7 @@ export function Intro() {
           <li>Buy now at the going price, or set your own price and wait for the market to come to you.</li>
           <li>Some companies pay you a dividend every quarter just for holding them.</li>
           <li>Feeling reckless? Switch to meme coins to gamble on crypto bros' coins, or launch your own.</li>
+          <li>Or build something: start a business, pick what it sells and what to charge, and sell shares in it once it makes money.</li>
           <li>Retire whenever you like to put your result on your leaderboard.</li>
         </ul>
         <button ref={btn} className="intro-go" onClick={() => g.finishIntro()}>Open the market</button>

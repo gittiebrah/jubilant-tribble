@@ -24,6 +24,11 @@ export const GOALS: Goal[] = [
     },
   },
   { id: 'one-year', title: 'One year in', description: 'Trade through 252 days, one full market year.', check: (s) => s.day >= 252 },
+  { id: 'open-shop', title: 'Open for business', description: 'Start a business of your own.', check: (s) => (s.business?.started ?? 0) > 0 },
+  {
+    id: 'go-public', title: 'Ring your own bell', description: 'Sell shares in your business to outside investors.',
+    check: (s) => (s.business?.list ?? []).some((b) => b.listed),
+  },
   { id: 'coin-launch', title: 'Ship it', description: 'Launch your own meme coin.', check: (s) => (s.crypto?.launches ?? 0) > 0 },
   {
     id: 'coin-10x', title: 'Ten-bagger', description: 'Sell a meme coin for 10× what you paid.',
