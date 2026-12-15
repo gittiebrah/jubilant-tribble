@@ -1,0 +1,43 @@
+import { netWorth } from './portfolio';
+import type { GameState } from './types';
+
+export interface Goal {
+  id: string;
+  title: string;
+  description: string;
+  check: (state: GameState) => boolean;
+}
+
+const worth = (target: number) => (s: GameState) => netWorth(s) >= target;
+
+export const GOALS: Goal[] = [
+  { id: 'first-trade', title: 'Ring the bell', description: 'Make your first trade.', check: (s) => s.trades.length > 0 },
+  { id: 'limit-fill', title: 'Name your price', description: 'Get a limit order filled.', check: (s) => s.trades.some((t) => t.viaLimit) },
+  { id: 'dividend', title: 'Paid to wait', description: 'Collect your first dividend.', check: (s) => s.dividendsReceived > 0 },
+  { id: 'diversified', title: 'Spread it around', description: 'Hold five different companies at once.', check: (s) => Object.keys(s.holdings).length >= 5 },
+  { id: 'big-win', title: 'Cash out', description: 'Sell shares for a gain of 25% or more.', check: (s) => s.trades.some((t) => (t.realizedPct ?? 0) >= 0.25) },
+  {
+    id: 'hold-the-line', title: 'Hold the line', description: 'Stay invested through a day the market falls 3% or more.',
+    check: (s) => {
+      const i = s.market.index;
+      return i.length > 1 && i[i.length - 1] / i[i.length - 2] - 1 <= -0.03 && Object.keys(s.holdings).length > 0;
+    },
+  },
+  { id: 'one-year', title: 'One year in', description: 'Trade through 252 days, one full market year.', check: (s) => s.day >= 252 },
+  { id: 'nw-150k', title: 'Six figures and change', description: 'Reach a net worth of $150,000.', check: worth(150_000) },
+  { id: 'nw-250k', title: 'Quarter million', description: 'Reach a net worth of $250,000.', check: worth(250_000) },
+  { id: 'nw-500k', title: 'Half a million', description: 'Reach a net worth of $500,000.', check: worth(500_000) },
+  { id: 'nw-1m', title: 'Millionaire', description: 'Reach a net worth of $1,000,000.', check: worth(1_000_000) },
+];
+
+/** Mark any newly reached goals. Returns their ids. */
+export function checkGoals(state: GameState): string[] {
+  const out: string[] = [];
+  for (const g of GOALS) {
+    if (state.goals[g.id] === undefined && g.check(state)) {
+      state.goals[g.id] = state.day;
+      out.push(g.id);
+    }
+  }
+  return out;
+}

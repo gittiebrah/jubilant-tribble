@@ -1,0 +1,89 @@
+import { COMPANIES } from './companies';
+import { checkGoals } from './goals';
+import { stepMarket } from './market';
+import { netWorth, processLimitOrders } from './portfolio';
+import { createRng } from './rng';
+import { SECTOR_IDS, type GameState, type SectorId, type SectorState, type TickResult } from './types';
+
+export const STARTING_CASH = 100_000;
+/** One year of price history exists before the player arrives. */
+export const PREHISTORY = 252;
+export const MAX_NEWS_KEPT = 300;
+
+export function newGame(seed = Math.floor(Math.random() * 2 ** 31)): GameState {
+  const state: GameState = {
+    version: 1,
+    seed,
+    rng: createRng(seed).state,
+    day: -PREHISTORY,
+    cash: STARTING_CASH,
+    startingCash: STARTING_CASH,
+    companies: {},
+    market: { level: 0, regime: 'bull', volMult: 1, drifts: [], index: [1000] },
+    sectors: Object.fromEntries(SECTOR_IDS.map((id) => [id, { level: 0, drifts: [] }])) as Record<SectorId, SectorState>,
+    news: [],
+    holdings: {},
+    orders: [],
+    trades: [],
+    netWorthHistory: [],
+    dividendsReceived: 0,
+    goals: {},
+    prehistory: PREHISTORY,
+    nextId: 1,
+  };
+  COMPANIES.forEach((def, i) => {
+    state.companies[def.ticker] = {
+      ticker: def.ticker,
+      price: def.startPrice,
+      prevClose: def.startPrice,
+      eps: def.eps,
+      growth: def.growth,
+      sentiment: 0,
+      volMult: 1,
+      drifts: [],
+      history: [def.startPrice],
+      nextEarningsDay: -PREHISTORY + 3 + ((i * 9) % 58),
+      lastDividend: 0,
+    };
+  });
+
+  const rng = { state: state.rng };
+  while (state.day < 0) {
+    const { news } = stepMarket(state, rng);
+    state.news.push(...news);
+  }
+  state.rng = rng.state;
+  // Keep about two months of old headlines so the feed isn't empty on day one.
+  state.news = state.news.filter((n) => n.day > -40);
+  state.netWorthHistory.push(netWorth(state));
+  return state;
+}
+
+/** Advance one trading day: move the market, then settle the player's account. */
+export function tick(state: GameState): TickResult {
+  const rng = { state: state.rng };
+  const { news, dividends } = stepMarket(state, rng);
+  state.rng = rng.state;
+
+  let paid = 0;
+  for (const [ticker, perShare] of Object.entries(dividends)) {
+    const h = state.holdings[ticker];
+    if (h) paid += h.shares * perShare;
+  }
+  state.cash += paid;
+  state.dividendsReceived += paid;
+
+  const { fills, cancelled } = processLimitOrders(state);
+
+  state.news.push(...news);
+  if (state.news.length > MAX_NEWS_KEPT) state.news.splice(0, state.news.length - MAX_NEWS_KEPT);
+  state.netWorthHistory.push(netWorth(state));
+
+  const goals = checkGoals(state);
+  return { news, fills, cancelled, dividends: paid, goals };
+}
+
+/** Price history index for a given day. */
+export function historyIndex(state: GameState, day: number): number {
+  return day + state.prehistory;
+}
