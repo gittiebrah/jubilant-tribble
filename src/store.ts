@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { COMPANIES, GOALS, newGame, netWorth, tick, type GameState, type TickResult } from './engine';
+import { COMPANIES, GOALS, ensureCrypto, newGame, netWorth, tick, type GameState, type TickResult } from './engine';
 
 const SAVE_KEY = 'open-outcry.save.v1';
 const BOARD_KEY = 'open-outcry.leaderboard.v1';
@@ -45,7 +45,9 @@ function loadSave(): GameState | null {
     const raw = read(SAVE_KEY);
     if (!raw) return null;
     const s = JSON.parse(raw) as GameState;
-    return s.version === 1 ? s : null;
+    if (s.version !== 1) return null;
+    ensureCrypto(s);
+    return s;
   } catch {
     return null;
   }
@@ -62,6 +64,9 @@ export function loadLeaderboard(): RunRecord[] {
 class GameStore {
   state: GameState = loadSave() ?? newGame();
   selected: string = Object.keys(this.state.holdings)[0] ?? COMPANIES[0].ticker;
+  mode: 'stocks' | 'coins' = 'stocks';
+  /** Coin on screen in coin mode. null shows the launch form. */
+  selectedCoin: string | null = null;
   speed = 0;
   toasts: Toast[] = [];
   introSeen = read(INTRO_KEY) === '1';
@@ -87,6 +92,16 @@ class GameStore {
 
   select(ticker: string) {
     this.selected = ticker;
+    this.changed();
+  }
+
+  setMode(mode: 'stocks' | 'coins') {
+    this.mode = mode;
+    this.changed();
+  }
+
+  selectCoin(ticker: string | null) {
+    this.selectedCoin = ticker;
     this.changed();
   }
 
@@ -122,6 +137,15 @@ class GameStore {
     for (const id of res.goals) {
       const g = GOALS.find((x) => x.id === id);
       if (g) this.toast({ tone: 'goal', title: `Goal reached: ${g.title}`, detail: g.description });
+    }
+    for (const t of res.ruggedOnYou) {
+      this.toast({ tone: 'bad', title: `$${t} got rugged`, detail: 'The dev pulled the money out. Your bag is worth nothing now.' });
+    }
+    // Bro chatter about coins you launched or hold.
+    for (const p of res.coinPosts) {
+      if (!p.ticker || p.tone === 'neutral' || res.ruggedOnYou.includes(p.ticker)) continue;
+      const mine = this.state.crypto.coins.find((c) => c.ticker === p.ticker)?.mine;
+      if (mine || this.state.crypto.bags[p.ticker]) this.toast({ tone: p.tone, title: `${p.author} on $${p.ticker}`, detail: p.text });
     }
     // Headlines about stocks you own deserve a nudge.
     for (const n of res.news) {
@@ -168,6 +192,7 @@ class GameStore {
     this.setSpeed(0);
     this.state = newGame();
     this.selected = COMPANIES[0].ticker;
+    this.selectedCoin = null;
     this.toasts = [];
     this.save();
     this.toast({ tone: 'goal', title: 'Run recorded', detail: `Finished at $${Math.round(nw).toLocaleString('en-US')}. New market, fresh $100,000.` });

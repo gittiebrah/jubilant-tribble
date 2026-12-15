@@ -32,3 +32,20 @@ export function dir(n: number): 'up' | 'down' | 'flat' {
   if (n < -1e-9) return 'down';
   return 'flat';
 }
+
+/** Meme coin prices run to many zeros: $0.0000312. */
+export function coinMoney(n: number): string {
+  if (n === 0) return '$0';
+  if (n >= 1) return money(n);
+  return `$${n.toPrecision(3)}`;
+}
+
+/** $312K, $1.4M style, for meme coin market values. */
+export function compactMoney(n: number): string {
+  if (Math.abs(n) < 0.5) return '$0';
+  if (n >= 1e9) return `$${(n / 1e9).toFixed(2)}B`;
+  if (n >= 1e6) return `$${(n / 1e6).toFixed(2)}M`;
+  if (n >= 1e4) return `$${(n / 1e3).toFixed(0)}K`;
+  if (n >= 1e3) return `$${(n / 1e3).toFixed(1)}K`;
+  return money0(n);
+}

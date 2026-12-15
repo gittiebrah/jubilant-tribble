@@ -9,7 +9,8 @@ A stock market game in the browser. You start with $100,000 on an exchange of fo
 - **A living market.** Each company has earnings, a growth rate, volatility, and sensitivity to its sector and to the market. Prices wander with daily noise but are pulled back toward what the company's earnings say it's worth. The market switches between calm bull runs and choppier bear markets.
 - **News that matters.** About 40 kinds of headline (product launches, recalls, drug trials, takeover rumors, oil shocks, rate cuts, flash crashes) each move prices in a believable way, some for a day and some for weeks. Every company reports earnings each quarter and the stock reacts to the surprise.
 - **Real trading mechanics.** Buy or sell now at the going price (with a small bid-ask spread), or set your own price with a limit order. Dividend payers send you cash each quarter, and the share price drops by the dividend that day, as it does in real markets.
-- **Goals and a leaderboard.** Eleven goals to reach, and a "retire" button that records your run and opens a brand new market.
+- **Meme coins.** Flip the top bar to Meme coins. Crypto bros launch a new coin every few days: some go to the moon, most fade out, and plenty get rugged. Each coin shows how much of it the dev holds and how many coins that dev has rugged before. Or launch your own: buy the first bag, shill it with free posts or paid influencers, collect 1% of every trade, and decide whether to play it straight or rug pull it. Rugs pay well but hurt your reputation, and sleuths sometimes get some of the money frozen.
+- **Goals and a leaderboard.** Sixteen goals to reach, and a "retire" button that records your run and opens a brand new market.
 - Game speed from paused to 10×, autosave in your browser, and a layout that works on phones.
 
 ## Run it locally
@@ -23,7 +24,7 @@ npm run build   # production build in dist/
 
 ## How the code is laid out
 
-- `src/engine/` is the simulation, with no UI code. `market.ts` moves prices, `news.ts` holds the headline catalog and earnings, `portfolio.ts` handles orders, `goals.ts` the goals, and `game.ts` ties a trading day together. Everything runs off a seeded random number generator, so a saved game resumes exactly.
+- `src/engine/` is the simulation, with no UI code. `market.ts` moves prices, `news.ts` holds the headline catalog and earnings, `portfolio.ts` handles orders, `crypto.ts` the meme coins (bonding-curve pricing, bro coins, launching and rugging, on a random stream of its own so it never changes the stock market), `goals.ts` the goals, and `game.ts` ties a trading day together. Everything runs off a seeded random number generator, so a saved game resumes exactly.
 - `src/store.ts` runs the clock, saves, and keeps the leaderboard.
 - `src/ui/` is the React interface.
 

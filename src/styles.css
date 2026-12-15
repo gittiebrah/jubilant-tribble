@@ -29,6 +29,7 @@
   --gold: #b58300;
   --gold-ink: #8a6400;
   --owned: #d49a00;
+  --coin: #7048e8;         /* meme coin accent, on badges and list markers */
   --scrim: rgba(22, 35, 58, 0.55);
   --shadow: 0 6px 24px rgba(22, 35, 58, 0.28);
 
@@ -86,6 +87,7 @@
   --gold: #e0a91a;
   --gold-ink: #f2c140;
   --owned: #ffc61a;
+  --coin: #9775fa;
   --scrim: rgba(3, 6, 12, 0.7);
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
   --bar: #080d16;
@@ -115,9 +117,10 @@ h1, h2, h3, p { margin: 0; }
 .topbar {
   height: var(--topbar-h);
   display: grid;
-  grid-template-columns: auto auto 1fr auto;
+  grid-template-columns: auto auto auto 1fr auto;
+  grid-template-areas: 'word mode clock controls worth';
   align-items: center;
-  gap: 32px;
+  gap: 28px;
   padding: 0 24px;
   background: var(--bar);
   color: var(--bar-fg);
@@ -134,6 +137,15 @@ h1, h2, h3, p { margin: 0; }
   color: var(--jacket);
 }
 .wordmark span:last-child { font-stretch: 62%; font-size: 26px; font-weight: 800; color: var(--bar-strong); }
+
+.wordmark { grid-area: word; }
+.clock { grid-area: clock; }
+.controls { grid-area: controls; }
+.worth { grid-area: worth; }
+.mode { grid-area: mode; display: flex; border: 1px solid var(--bar-line); border-radius: 6px; overflow: hidden; }
+.mode button { border: 0; background: transparent; padding: 7px 12px; font-size: var(--t-sm); font-weight: 700; font-stretch: 108%; color: var(--bar-muted); white-space: nowrap; }
+.mode button + button { border-left: 1px solid var(--bar-line); }
+.mode button[aria-pressed='true'] { background: var(--jacket); color: var(--on-jacket); }
 
 .clock-date { font-weight: 650; font-size: var(--t-lg); font-stretch: 105%; }
 .clock-sub { display: flex; gap: 14px; font-size: var(--t-sm); color: var(--bar-muted); }
@@ -162,6 +174,7 @@ h1, h2, h3, p { margin: 0; }
   font-size: var(--t-sm);
   font-weight: 600;
   min-width: 48px;
+  white-space: nowrap;
 }
 .speed-btn:first-child { border-radius: 6px 0 0 6px; }
 .speed-btn:nth-child(4) { border-radius: 0 6px 6px 0; }
@@ -500,7 +513,82 @@ td small { font-size: var(--t-xs); }
 .intro-go { margin: 22px 28px 0; width: calc(100% - 56px); border: 0; border-radius: 6px; background: var(--ink); color: var(--on-ink); padding: 13px; font-weight: 750; font-stretch: 110%; font-size: var(--t-lg); }
 .intro-small { padding: 10px 28px 24px; font-size: var(--t-xs); color: var(--ink-3); text-align: center; }
 
+/* ---------- Meme coins ---------- */
+.coin-list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 18px 4px; }
+.launch-btn {
+  border: 1.5px solid var(--coin);
+  color: var(--coin);
+  background: transparent;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: var(--t-sm);
+  font-weight: 700;
+}
+.launch-btn:hover { background: var(--hover); }
+.launch-btn[aria-current='true'] { background: var(--coin); color: var(--on-fill); }
+.coin-row { grid-template-columns: minmax(0, 1fr) 60px 56px 54px; }
+.coin-row .board-name { display: none; }
+.coin-row .board-ticker { overflow: hidden; text-overflow: ellipsis; }
+.coin-status { color: var(--ink-3); }
+.coin-status.rugged { color: var(--down); }
+.board-row[aria-current='true'] .coin-status { color: var(--bar-muted); }
+.coin-empty { padding: 6px 18px; }
+.coin .badge-ticker, .launch .badge-ticker { font-size: clamp(30px, 3.4vw, 50px); }
+.coin-chart { margin-top: 18px; }
+.coin-side { display: grid; gap: 14px; }
+.hype { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; margin-top: 14px; font-size: var(--t-sm); }
+.hype-bar { height: 8px; background: var(--rule-soft); border-radius: 4px; overflow: hidden; }
+.hype-bar span { display: block; height: 100%; background: var(--coin); border-radius: 4px; }
+.dev-tools { border-top-color: var(--coin); }
+.dev-title { font-size: var(--t-md); font-weight: 750; font-stretch: 110%; }
+.dev-btn {
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  border-radius: 6px;
+  padding: 9px 12px;
+  font-weight: 650;
+}
+.dev-btn:not(:disabled):hover { background: var(--hover); }
+.rug-btn {
+  border: 1.5px solid var(--down);
+  color: var(--down);
+  background: transparent;
+  border-radius: 6px;
+  padding: 9px 12px;
+  font-weight: 750;
+}
+.rug-btn.solid { background: var(--down-fill); border-color: var(--down-fill); color: var(--on-fill); }
+.rug-confirm { background: var(--down-wash); border-color: var(--down); }
+.rug-actions { display: flex; gap: 14px; align-items: center; }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.quick button {
+  border: 1px solid var(--rule);
+  background: var(--card);
+  border-radius: 4px;
+  padding: 3px 9px;
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+.quick button[aria-pressed='true'] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.launch-head { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 20px; }
+.launch-how ol { margin: 0; padding-left: 20px; display: grid; gap: 10px; max-width: 60ch; }
+.launch-how li { color: var(--ink-2); }
+.launch-how strong { color: var(--ink); }
+.rep { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--rule); max-width: 60ch; font-size: var(--t-sm); }
+.coin-record dl { border-top: 0; }
+.post-author { font-weight: 700; color: var(--ink-2); }
+.post-text { margin-top: 4px; font-size: var(--t-sm); line-height: 1.4; }
+.news-empty { padding: 8px 18px; }
+
 /* ---------- Responsive ---------- */
+@media (max-width: 1320px) and (min-width: 1061px) {
+  .topbar { gap: 18px; padding: 0 18px; }
+  .speed-btn { padding: 7px 10px; min-width: 40px; }
+  .mode button { padding: 7px 9px; }
+  .worth { gap: 20px; }
+  .worth-coins { display: none; }
+}
+
 @media (max-width: 1320px) {
   .floor { grid-template-columns: 280px minmax(0, 1fr) 300px; }
   .stock-body { grid-template-columns: 1fr; }
@@ -510,7 +598,12 @@ td small { font-size: var(--t-xs); }
 
 @media (max-width: 1060px) {
   :root { --topbar-h: auto; --nav-h: 58px; }
-  .topbar { grid-template-columns: auto 1fr; gap: 10px 16px; padding: 12px 16px; }
+  .topbar {
+    grid-template-columns: auto auto 1fr;
+    grid-template-areas: 'word mode clock' 'controls controls worth';
+    gap: 10px 16px;
+    padding: 12px 16px;
+  }
   .clock { justify-self: end; text-align: right; }
   .clock-sub { justify-content: flex-end; flex-wrap: wrap; gap: 2px 10px; }
   .controls { justify-self: start; }
@@ -523,6 +616,8 @@ td small { font-size: var(--t-xs); }
   .app[data-view='Wire'] .col-board, .app[data-view='Wire'] .col-main,
   .app[data-view='Account'] .col-board, .app[data-view='Account'] .col-news, .app[data-view='Account'] .pane-stock { display: none; }
   .pane-account { margin-top: 0; }
+  .coin-row { grid-template-columns: 84px minmax(0, 1fr) 60px 56px 54px; }
+  .coin-row .board-name { display: block; }
   .mobile-nav {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -542,10 +637,14 @@ td small { font-size: var(--t-xs); }
   .wordmark span:last-child { font-size: 21px; }
   .speed-btn { padding: 6px 10px; min-width: 0; }
   .speed-btn.step { margin-left: 6px; }
-  .controls { grid-column: 1 / -1; justify-content: space-between; }
-  .worth { grid-column: 1 / -1; justify-self: stretch; justify-content: space-between; text-align: left; }
+  .topbar { grid-template-columns: auto 1fr; grid-template-areas: 'word clock' 'mode mode' 'controls controls' 'worth worth'; }
+  .mode button { flex: 1; }
+  .controls { justify-content: space-between; }
+  .worth { justify-self: stretch; justify-content: space-between; text-align: left; }
   .worth > div:last-child { text-align: right; }
   .stock-head { grid-template-columns: auto 1fr; }
+  .launch-head { grid-template-columns: 1fr; gap: 10px; }
+  .launch-head .badge { justify-self: start; }
   .stock-quote { grid-column: 1 / -1; text-align: left; display: flex; align-items: baseline; gap: 12px; }
   .facts dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ticket { max-width: none; }
