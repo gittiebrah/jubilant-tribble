@@ -7,6 +7,7 @@ import { ensureJobs, newJobs, stepJobs } from './jobs';
 import { ensureLifestyle, newLifestyle, stepLifestyle } from './lifestyle';
 import { KIT_MOOD_PULL, ensureKitKoin, newKitKoin, stepKitKoin } from './kitkoin';
 import { stepMarket } from './market';
+import { ensureMining, newMining, stepMining } from './mining';
 import { netWorth, processLimitOrders } from './portfolio';
 import { createRng } from './rng';
 import { SECTOR_IDS, type GameState, type SectorId, type SectorState, type TickResult } from './types';
@@ -42,6 +43,7 @@ export function newGame(seed = Math.floor(Math.random() * 2 ** 31)): GameState {
     kitkoin: undefined as unknown as GameState['kitkoin'],
     insider: newInsider(seed),
     lifestyle: newLifestyle(seed),
+    mining: undefined as unknown as GameState['mining'],
   };
   COMPANIES.forEach((def, i) => {
     state.companies[def.ticker] = {
@@ -69,6 +71,7 @@ export function newGame(seed = Math.floor(Math.random() * 2 ** 31)): GameState {
   state.news = state.news.filter((n) => n.day > -40);
   state.crypto = newCrypto(seed, state.day);
   state.kitkoin = newKitKoin(seed, state.day);
+  state.mining = newMining(seed, state);
   state.netWorthHistory.push(netWorth(state));
   return state;
 }
@@ -81,6 +84,7 @@ export function tick(state: GameState): TickResult {
   ensureKitKoin(state);
   ensureInsider(state);
   ensureLifestyle(state);
+  ensureMining(state);
   const rng = { state: state.rng };
   const { news, dividends } = stepMarket(state, rng);
   state.rng = rng.state;
@@ -91,6 +95,8 @@ export function tick(state: GameState): TickResult {
   const crypto = stepCrypto(state);
   const biz = stepBusiness(state);
   const jobs = stepJobs(state);
+  // Rigs mine at today's KitKoin price and pay the power bill.
+  const mining = stepMining(state, kitPosts);
   // Tips that come true hit their stocks after the close, before limit orders are checked.
   const insider = stepInsider(state, news);
   // Upkeep is paid last, after the day's income, so a payday can cover it.
@@ -111,7 +117,7 @@ export function tick(state: GameState): TickResult {
   state.netWorthHistory.push(netWorth(state));
 
   const goals = checkGoals(state);
-  return { news, fills, cancelled, dividends: paid, goals, coinPosts: [...kitPosts, ...crypto.posts], ruggedOnYou: crypto.ruggedOnYou, coinFees: crypto.fees, bizNews: biz.news, bizPaid: biz.paid, bizBankrupt: biz.bankrupt, jobEvents: jobs.events, insiderEvents: insider.events, newTips: insider.tips, lifestyleEvents: life.events, upkeep: life.upkeep };
+  return { news, fills, cancelled, dividends: paid, goals, coinPosts: [...kitPosts, ...crypto.posts], ruggedOnYou: crypto.ruggedOnYou, coinFees: crypto.fees, bizNews: biz.news, bizPaid: biz.paid, bizBankrupt: biz.bankrupt, jobEvents: jobs.events, insiderEvents: insider.events, newTips: insider.tips, lifestyleEvents: life.events, upkeep: life.upkeep, miningEvents: mining.events, mined: mining.kits };
 }
 
 /** Price history index for a given day. */

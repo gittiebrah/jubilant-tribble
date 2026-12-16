@@ -877,3 +877,26 @@ td small { font-size: var(--t-xs); }
 .lux-cat .job-list { margin-top: 6px; }
 .lux-owned { color: var(--ink-2); }
 .lux .job-post-side .link-btn { font-size: var(--t-xs); }
+
+/* ---------- KitKoin mining ---------- */
+.mining { margin-top: 28px; padding-top: 14px; border-top: 2px solid var(--ink); }
+.mining-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; }
+.mining-head .panel-title { margin: 0; }
+.mining-head .ticket-msg { margin: 0; }
+.mining-intro { margin: 6px 0 12px; font-size: var(--t-sm); max-width: 70ch; }
+.mining-cond { margin: 8px 0 0; font-size: var(--t-sm); font-weight: 650; color: var(--kit); }
+.mining .lux-cat-title { margin-top: 20px; }
+.mining-chart { margin: 16px 0 0; }
+.mining-chart figcaption { font-size: var(--t-xs); margin-bottom: 6px; }
+.mining-bars { display: flex; align-items: flex-end; gap: 3px; height: 84px; border-bottom: 1px solid var(--rule); }
+.mining-bar { position: relative; flex: 1 1 0; min-width: 3px; background: var(--kit); border-radius: 2px 2px 0 0; opacity: 0.85; }
+.mining-bar.lucky { background: var(--up); opacity: 1; }
+.mining-bar.poor { background: var(--down); opacity: 0.7; }
+.mining-bars { position: relative; }
+.mining-power { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--ink-2); pointer-events: none; }
+.rig-status.broken { color: var(--down); font-weight: 650; }
+.rig-status.off { color: var(--ink-3); }
+.rig.off, .rig.broken { background: none; }
+@media (max-width: 640px) {
+  .mining-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

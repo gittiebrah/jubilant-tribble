@@ -3,6 +3,7 @@ import type { CoinPost, CryptoState } from './crypto';
 import type { InsiderEvent, InsiderState, Tip } from './insider';
 import type { JobEvent, JobsState } from './jobs';
 import type { KitKoinState } from './kitkoin';
+import type { MiningEvent, MiningState } from './mining';
 import type { LifestyleEvent, LifestyleState } from './lifestyle';
 
 export type SectorId = 'tech' | 'energy' | 'consumer' | 'health' | 'finance' | 'industrials';
@@ -162,6 +163,8 @@ export interface GameState {
   insider: InsiderState;
   /** Cars, homes, yachts and the rest. Missing on older saves until ensureLifestyle runs. */
   lifestyle: LifestyleState;
+  /** KitKoin mining rigs. Missing on older saves until ensureMining runs. */
+  mining: MiningState;
 }
 
 export interface TickResult {
@@ -184,4 +187,7 @@ export interface TickResult {
   lifestyleEvents: LifestyleEvent[];
   /** Upkeep and repairs paid today. */
   upkeep: number;
+  miningEvents: MiningEvent[];
+  /** Kits mined today. */
+  mined: number;
 }

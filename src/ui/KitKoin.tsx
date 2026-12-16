@@ -5,6 +5,7 @@ import {
 } from '../engine';
 import { useGame } from '../store';
 import { Chart, Sparkline } from './Chart';
+import { MiningPanel } from './Mining';
 import { bigMoney, compactMoney, dir, money, money0, pct, signedMoney } from './format';
 
 type Msg = { ok: boolean; text: string } | null;
@@ -136,6 +137,7 @@ export function KitPanel() {
           <KitTicket />
         </div>
       </div>
+      <MiningPanel />
     </article>
   );
 }

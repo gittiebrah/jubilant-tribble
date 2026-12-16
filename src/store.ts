@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { COMPANIES, GOALS, KIT_TICKER, ensureBusiness, ensureCrypto, ensureInsider, ensureJobs, ensureKitKoin, ensureLifestyle, CONTACT_BY_ID, newGame, netWorth, tick, type GameState, type TickResult } from './engine';
+import { COMPANIES, GOALS, KIT_TICKER, ensureBusiness, ensureCrypto, ensureInsider, ensureJobs, ensureKitKoin, ensureLifestyle, ensureMining, CONTACT_BY_ID, newGame, netWorth, tick, type GameState, type TickResult } from './engine';
 
 const SAVE_KEY = 'open-outcry.save.v1';
 const BOARD_KEY = 'open-outcry.leaderboard.v1';
@@ -54,6 +54,7 @@ function loadSave(): GameState | null {
     ensureKitKoin(s);
     ensureInsider(s);
     ensureLifestyle(s);
+    ensureMining(s);
     return s;
   } catch {
     return null;
@@ -161,6 +162,8 @@ class GameStore {
     }
     for (const e of res.insiderEvents) this.toast({ tone: e.tone, title: e.title, detail: e.detail });
     for (const e of res.lifestyleEvents) this.toast({ tone: e.tone, title: e.title, detail: e.detail });
+    // Mining news only matters if you own rigs.
+    if (this.state.mining.rigs.length) for (const e of res.miningEvents) this.toast({ tone: e.tone, title: e.title, detail: e.detail });
     // Bro chatter about coins you launched or hold.
     for (const p of res.coinPosts) {
       if (!p.ticker || p.tone === 'neutral' || res.ruggedOnYou.includes(p.ticker)) continue;
