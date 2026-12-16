@@ -273,7 +273,7 @@ export function emptyShocks(): Shocks {
 
 function fill(template: string, def?: CompanyDef): string {
   if (!def) return template;
-  return template.replaceAll('{name}', def.name).replaceAll('{ticker}', def.ticker);
+  return template.replaceAll('{name}', def.name).replaceAll('{ticker}', def.ticker).replaceAll('..', '.');
 }
 
 function makeDrift(rng: Rng, impact: Impact) {

@@ -18,8 +18,10 @@ export function bigMoney(n: number): string {
 }
 
 export function pct(n: number, digits = 2): string {
-  const sign = n > 0 ? '+' : n < 0 ? '−' : '';
-  return `${sign}${Math.abs(n * 100).toFixed(digits)}%`;
+  const shown = Math.abs(n * 100).toFixed(digits);
+  // A change too small to show is no change: never "−0.00%".
+  const sign = Number(shown) === 0 ? '' : n > 0 ? '+' : '−';
+  return `${sign}${shown}%`;
 }
 
 export function signedMoney(n: number): string {

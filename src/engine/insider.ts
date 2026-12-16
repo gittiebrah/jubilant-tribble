@@ -292,7 +292,7 @@ const fmt = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
 function fill(template: string, ticker: string): string {
   const def = COMPANY_BY_TICKER[ticker];
-  return template.replaceAll('{name}', def.name).replaceAll('{ticker}', def.ticker);
+  return template.replaceAll('{name}', def.name).replaceAll('{ticker}', def.ticker).replaceAll('..', '.');
 }
 
 function log(ins: InsiderState, day: number, e: Omit<InsiderEvent, 'id' | 'day'>, out: InsiderEvent[]) {
@@ -471,8 +471,8 @@ function missTip(state: GameState, tip: Tip, out: InsiderEvent[]) {
   (ins.record[tip.contactId] ??= { hits: 0, misses: 0 }).misses += 1;
   const ahead = tradedAhead(state, tip);
   log(ins, state.day, {
-    tone: 'neutral', title: `${c.name} was wrong about ${tip.ticker}`,
-    detail: `Nothing happened at ${COMPANY_BY_TICKER[tip.ticker].name}.${ahead > 0 ? ' You traded on it for nothing.' : ''}`,
+    tone: ahead > 0 ? 'bad' : 'neutral', title: `${c.name} was wrong about ${tip.ticker}`,
+    detail: `Nothing happened at ${COMPANY_BY_TICKER[tip.ticker].name.replace(/\.$/, '')}.${ahead > 0 ? ' You traded on it for nothing.' : ''}`,
   }, out);
 }
 

@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { dayLabel } from '../engine';
-import { useGame } from '../store';
+import { hubOf, modeName, useGame } from '../store';
 import { STORY, TUTORIAL_STEPS, storyStart } from '../tutorial';
 import { money0 } from './format';
 
-const MODE_NAMES = { stocks: 'Stocks', coins: 'Meme coins', jobs: 'Jobs', business: 'Business', lifestyle: 'Lifestyle', larpagram: 'Larpagram' } as const;
 
 /** Everything the tutorial draws over the game: the coach card, then the story. */
 export function Tutorial() {
@@ -33,9 +32,9 @@ function Coach() {
     return () => window.clearTimeout(id);
   }, [done, t.step, g]);
 
-  // Point at the thing to click: the screen first, then the control on it.
+  // Point at the thing to click: the hub first, then the screen in it, then the control on it.
   const away = step.mode && g.mode !== step.mode;
-  const target = away ? step.mode : step.target;
+  const target = away ? (hubOf(step.mode!) !== hubOf(g.mode) ? `hub-${hubOf(step.mode!)}` : step.mode) : step.target;
   useEffect(() => {
     const root = document.documentElement;
     if (target && !cheer) root.dataset.tutTarget = target;
@@ -53,7 +52,7 @@ function Coach() {
       <h2 className="coach-title">{cheer ? '✓ ' : ''}{step.title}</h2>
       <p className="coach-text">{step.text}</p>
       {step.button && <button className="coach-go" onClick={() => g.nextTutorialStep()}>{step.button}</button>}
-      {away && !cheer && <button className="coach-link" onClick={() => g.setMode(step.mode!)}>Take me to {MODE_NAMES[step.mode!]}</button>}
+      {away && !cheer && <button className="coach-link" onClick={() => g.setMode(step.mode!)}>Take me to {modeName(step.mode!)}</button>}
     </aside>
   );
 }

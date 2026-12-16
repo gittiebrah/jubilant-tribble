@@ -144,3 +144,24 @@ export function processLimitOrders(state: GameState): { fills: Trade[]; cancelle
   state.orders = remaining;
   return { fills, cancelled };
 }
+
+export interface WorthPart {
+  id: 'cash' | 'stocks' | 'kit' | 'coins' | 'rigs' | 'business' | 'stuff';
+  name: string;
+  value: number;
+  /** The screen where it lives. */
+  mode: 'stocks' | 'coins' | 'business' | 'lifestyle';
+}
+
+/** Net worth, split by where it sits. The parts add up to netWorth(). */
+export function worthBreakdown(state: GameState): WorthPart[] {
+  return [
+    { id: 'cash', name: 'Cash', value: state.cash, mode: 'stocks' },
+    { id: 'stocks', name: 'Stocks', value: holdingsValue(state), mode: 'stocks' },
+    { id: 'kit', name: 'KitKoin', value: kitValue(state), mode: 'coins' },
+    { id: 'coins', name: 'Meme coins', value: coinsValue(state), mode: 'coins' },
+    { id: 'rigs', name: 'Mining rigs', value: miningValue(state), mode: 'coins' },
+    { id: 'business', name: 'Businesses', value: businessValue(state), mode: 'business' },
+    { id: 'stuff', name: 'Cars, homes and toys', value: lifestyleValue(state), mode: 'lifestyle' },
+  ];
+}

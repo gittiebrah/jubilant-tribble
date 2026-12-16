@@ -1,8 +1,9 @@
-import { businessValue, coinsValue, dayLabel, formatDate, kitValue, lifestyleValue, netWorth } from '../engine';
+import { dayLabel, formatDate, netWorth, worthBreakdown } from '../engine';
 import { KitQuote } from './KitKoin';
-import { SPEEDS, useGame } from '../store';
+import { HUBS, SPEEDS, hubOf, useGame } from '../store';
 import { useEffect, useRef, useState } from 'react';
 import { THEMES, setTheme, useTheme } from '../theme';
+import { uiCounts } from '../tutorial';
 import { dir, money, money0, pct } from './format';
 
 export function TopBar() {
@@ -14,6 +15,7 @@ export function TopBar() {
   const today = nw / prevNw - 1;
   const idx = s.market.index;
   const idxChange = idx[idx.length - 1] / idx[idx.length - 2] - 1;
+  const hub = HUBS.find((h) => h.id === hubOf(g.mode))!;
 
   return (
     <header className="topbar">
@@ -22,13 +24,17 @@ export function TopBar() {
         <span>Outcry</span>
       </div>
 
-      <div className="mode" role="group" aria-label="Market">
-        <button data-tut="stocks" aria-pressed={g.mode === 'stocks'} onClick={() => g.setMode('stocks')}>Stocks</button>
-        <button data-tut="coins" aria-pressed={g.mode === 'coins'} onClick={() => g.setMode('coins')}>Meme coins</button>
-        <button data-tut="jobs" aria-pressed={g.mode === 'jobs'} onClick={() => g.setMode('jobs')}>Jobs</button>
-        <button data-tut="business" aria-pressed={g.mode === 'business'} onClick={() => g.setMode('business')}>Business</button>
-        <button data-tut="lifestyle" aria-pressed={g.mode === 'lifestyle'} onClick={() => g.setMode('lifestyle')}>Lifestyle</button>
-        <button data-tut="larpagram" className="mode-larp" aria-pressed={g.mode === 'larpagram'} onClick={() => g.setMode('larpagram')}>Larpagram</button>
+      <div className="nav-wrap">
+        <div className="mode" role="group" aria-label="Section">
+          {HUBS.map((h) => (
+            <button key={h.id} data-tut={`hub-${h.id}`} aria-pressed={hub.id === h.id} onClick={() => g.setHub(h.id)}>{h.name}</button>
+          ))}
+        </div>
+        <div className="submode" role="group" aria-label={hub.name}>
+          {hub.modes.map((m) => (
+            <button key={m.mode} data-tut={m.mode} aria-pressed={g.mode === m.mode} onClick={() => g.setMode(m.mode)}>{m.name}</button>
+          ))}
+        </div>
       </div>
 
       <div className="clock">
@@ -69,37 +75,77 @@ export function TopBar() {
         </button>
       </div>
 
-      <dl className="worth">
-        <div>
-          <dt>Net worth</dt>
-          <dd className="worth-main">{money0(nw)}</dd>
-          <dd className={`worth-change ${dir(total)}`}>{pct(total)} all time, <span className={dir(today)}>{pct(today)} today</span></dd>
-        </div>
-        {coinsValue(s) + kitValue(s) > 0.5 && (
-          <div className="worth-coins">
-            <dt>In coins</dt>
-            <dd className="worth-cash">{money0(coinsValue(s) + kitValue(s))}</dd>
-          </div>
-        )}
-        {businessValue(s) > 0.5 && (
-          <div className="worth-coins">
-            <dt>In business</dt>
-            <dd className="worth-cash">{money0(businessValue(s))}</dd>
-          </div>
-        )}
-        {lifestyleValue(s) > 0.5 && (
-          <div className="worth-coins">
-            <dt>In stuff</dt>
-            <dd className="worth-cash">{money0(lifestyleValue(s))}</dd>
-          </div>
-        )}
-        <div>
-          <dt>Cash</dt>
-          <dd className="worth-cash">{money(s.cash)}</dd>
-        </div>
-      </dl>
+      <WorthButton nw={nw} total={total} today={today} />
     </header>
   );
+}
+
+/** Net worth in the top bar. Click it to see where the money sits. */
+function WorthButton({ nw, total, today }: { nw: number; total: number; today: number }) {
+  const g = useGame();
+  const s = g.state;
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  usePopover(open, setOpen, wrap);
+  const parts = worthBreakdown(s).filter((p) => Math.abs(p.value) >= 0.5 || p.id === 'cash');
+  const gross = parts.reduce((sum, p) => sum + Math.max(0, p.value), 0) || 1;
+
+  return (
+    <div className="worth" ref={wrap}>
+      <button className="worth-btn" data-tut="worth" aria-expanded={open} aria-haspopup="true" onClick={() => { if (!open) uiCounts.worthOpens++; setOpen(!open); }} title="Where your money is">
+        <span className="worth-label">Net worth ▾</span>
+        <span className="worth-main">{money0(nw)}</span>
+        <span className={`worth-change ${dir(total)}`}>{pct(total)} all time, <span className={dir(today)}>{pct(today)} today</span></span>
+      </button>
+      <div className="worth-cash-line">
+        <span className="worth-label">Cash</span>
+        <span className="worth-cash">{money(s.cash)}</span>
+      </div>
+      {open && (
+        <div className="worth-menu" role="dialog" aria-label="Where your money is">
+          <div className="theme-menu-title">Where your money is</div>
+          <div className="worth-bar" aria-hidden="true">
+            {parts.filter((p) => p.value > 0).map((p) => (
+              <span key={p.id} style={{ width: `${(p.value / gross) * 100}%`, background: `var(--wb-${p.id})` }} />
+            ))}
+          </div>
+          <ul className="worth-list">
+            {parts.map((p) => (
+              <li key={p.id}>
+                <span className="worth-dot" style={{ background: `var(--wb-${p.id})` }} aria-hidden="true" />
+                <button className="link-btn" onClick={() => { g.setMode(p.mode); setOpen(false); }}>{p.name}</button>
+                <span className={p.value < 0 ? 'down' : ''}>{money0(p.value)}</span>
+                <span className="muted">{p.value > 0 ? `${Math.round((p.value / gross) * 100)}%` : ''}</span>
+              </li>
+            ))}
+            <li className="worth-total"><span /><strong>Net worth</strong><strong>{money0(nw)}</strong><span /></li>
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Close a popover on an outside click or Escape. */
+function usePopover(open: boolean, setOpen: (o: boolean) => void, wrap: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        wrap.current?.querySelector<HTMLButtonElement>('button')?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open, setOpen, wrap]);
 }
 
 function ThemePicker() {

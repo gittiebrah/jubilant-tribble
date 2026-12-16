@@ -31,6 +31,10 @@ export const RUG_MEMORY_DAYS = 30;
 export const MAX_BOOST = 50_000;
 /** Views a boost dollar buys, before the post's quality. */
 export const BOOST_VIEWS_PER_DOLLAR = 40;
+/** Ad dollars per 1,000 views on a monetized post, before the verified bonus. */
+export const AD_RPM = 3;
+/** Follower count where growth has slowed to half: the bigger you get, the harder each new follower is to win. */
+export const SATURATION = 150_000;
 /** Each post collects its views over this many days. */
 const SPREAD = [0.5, 0.3, 0.2];
 const MAX_POSTS_KEPT = 120;
@@ -201,7 +205,7 @@ export function clout(followers: number): number {
 
 /** Ad money per 1,000 views. Verified accounts get better ads. */
 export function adRate(state: GameState): number {
-  return 8 * (state.social?.verified ? 1.3 : 1);
+  return AD_RPM * (state.social?.verified ? 1.3 : 1);
 }
 
 /** Coin promos you posted that you could still get burned by. */
@@ -325,7 +329,8 @@ export function makePost(state: GameState, input: PostInput): SocialResult {
   const views = Math.round(reach + discovery);
   const likes = Math.round(views * uniform(rng, 0.06, 0.12));
   // Strangers who like it follow; followers share it and their friends follow too.
-  const follows = Math.round((discovery * uniform(rng, 0.04, 0.07) + reach * 0.01) * (promo ? 0.5 : 1));
+  const saturation = 1 / (1 + ss.followers / SATURATION);
+  const follows = Math.round((discovery * uniform(rng, 0.04, 0.07) + reach * 0.006) * (promo ? 0.5 : 1) * saturation);
   if (boost > 0) {
     state.cash -= boost;
     ss.boostSpent += boost;
