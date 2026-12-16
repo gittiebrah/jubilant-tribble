@@ -8,10 +8,11 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23ffc61a'/%3E%3Cpath d='M6 22l7-8 5 5 8-10' stroke='%2316233a' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
     <title>Open Outcry</title>
     <script>
-      // Set the theme before first paint so dark mode doesn't flash light. See src/theme.ts.
+      // Set the theme before first paint so a dark theme doesn't flash light. See src/theme.ts.
       try {
         var t = localStorage.getItem('open-outcry.theme');
-        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        var ok = ['light', 'dark', 'terminal', 'broadsheet', 'neon', 'greenback', 'penthouse', 'outcryview'];
+        if (ok.indexOf(t) < 0) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
