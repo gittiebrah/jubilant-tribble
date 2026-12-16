@@ -17,6 +17,8 @@ function dominanceText(d: number): string {
 /** The pinned KitKoin row at the top of the coin list. */
 export function KitRow({ onPick }: { onPick: (t: string) => void }) {
   const g = useGame();
+  // KitKoin doesn't exist yet in the tutorial.
+  if (g.state.tutorial) return null;
   const k = g.state.kitkoin;
   const ch = kitChange(k);
   return (
@@ -41,6 +43,8 @@ export function KitRow({ onPick }: { onPick: (t: string) => void }) {
 /** `extra` marks the copy shown beside the stock index, which hides when the bar gets tight. */
 export function KitQuote({ extra = false }: { extra?: boolean }) {
   const g = useGame();
+  // KitKoin doesn't exist yet in the tutorial.
+  if (g.state.tutorial) return null;
   const k = g.state.kitkoin;
   const ch = kitChange(k);
   return (

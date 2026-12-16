@@ -45,7 +45,7 @@ export function TradeTicket({ ticker }: { ticker: string }) {
 
   const verb = side === 'buy' ? 'Buy' : 'Sell';
   return (
-    <form className={`ticket ${side}`} onSubmit={submit} aria-label={`Trade ${ticker}`}>
+    <form className={`ticket ${side}`} data-tut="ticket" onSubmit={submit} aria-label={`Trade ${ticker}`}>
       <div className="seg" role="group" aria-label="Buy or sell">
         <button type="button" aria-pressed={side === 'buy'} onClick={() => { setSide('buy'); setMsg(null); }}>Buy</button>
         <button type="button" aria-pressed={side === 'sell'} onClick={() => { setSide('sell'); setMsg(null); }}>Sell</button>

@@ -6,7 +6,9 @@ import { Chatter, CoinAccount, CoinList, CoinPanel } from './ui/Coins';
 import { JobsPage } from './ui/Jobs';
 import { LifestylePage } from './ui/Lifestyle';
 import { NewsFeed } from './ui/NewsFeed';
-import { Intro, Toasts } from './ui/Overlays';
+import { Toasts } from './ui/Overlays';
+import { CreateCharacter, LoadGame, MainMenu } from './ui/Menu';
+import { Tutorial } from './ui/Tutorial';
 import { Portfolio } from './ui/Portfolio';
 import { StockPanel } from './ui/StockPanel';
 import { TopBar } from './ui/TopBar';
@@ -24,6 +26,14 @@ const LABELS: Record<PanelMode, Record<View, string>> = {
 };
 
 export function App() {
+  const g = useGame();
+  if (g.screen === 'menu') return <MainMenu />;
+  if (g.screen === 'create') return <CreateCharacter />;
+  if (g.screen === 'load') return <LoadGame />;
+  return <Game />;
+}
+
+function Game() {
   const g = useGame();
   // On small screens only one panel shows at a time.
   const [view, setView] = useState<View>('Stock');
@@ -43,7 +53,7 @@ export function App() {
   }, []);
 
   return (
-    <div className="app" data-view={view} data-mode={g.mode}>
+    <div className="app" data-view={view} data-mode={g.mode} data-tutorial={g.tutorial ? '' : undefined}>
       <TopBar />
       {g.mode === 'jobs' ? (
         <main className="floor floor-jobs"><JobsPage /></main>
@@ -67,7 +77,7 @@ export function App() {
         </nav>
       )}
       <Toasts />
-      <Intro />
+      <Tutorial />
     </div>
   );
 }

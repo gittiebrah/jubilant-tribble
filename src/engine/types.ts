@@ -165,6 +165,16 @@ export interface GameState {
   lifestyle: LifestyleState;
   /** KitKoin mining rigs. Missing on older saves until ensureMining runs. */
   mining: MiningState;
+  /** Who you play as. Missing on saves from before characters existed. */
+  player?: Player;
+  /** True for the Kitoshi tutorial. Interviews always succeed and nothing is saved. */
+  tutorial?: boolean;
+}
+
+export interface Player {
+  name: string;
+  /** Social media handle, with the leading @. */
+  handle: string;
 }
 
 export interface TickResult {
