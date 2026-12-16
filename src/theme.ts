@@ -13,7 +13,8 @@ export type ThemeId =
   | 'neon'
   | 'greenback'
   | 'penthouse'
-  | 'outcryview';
+  | 'outcryview'
+  | 'outcryview-dark';
 export type ThemeChoice = ThemeId | 'auto';
 
 export interface ThemeInfo {
@@ -35,6 +36,7 @@ export const THEMES: ThemeInfo[] = [
   { id: 'greenback', name: 'Greenback', blurb: 'Banknote green and engraved gold', swatch: ['#e7eee2', '#1d3a2b', '#c9a646', '#1d7a43', '#a8322d'] },
   { id: 'penthouse', name: 'Penthouse', blurb: 'Black marble and gold leaf', swatch: ['#0e0d0b', '#000000', '#d4af37', '#7fd19b', '#e5735f'] },
   { id: 'outcryview', name: 'OutcryView', blurb: 'Clean charting-site look, blue accents, pill buttons', swatch: ['#ffffff', '#ffffff', '#2962ff', '#089981', '#f23645'], special: true },
+  { id: 'outcryview-dark', name: 'OutcryView dark', blurb: 'The same charting-site look, at night', swatch: ['#0f0f0f', '#1a1a1a', '#2962ff', '#22ab94', '#f7525f'], special: true },
 ];
 
 const IDS = new Set<string>(THEMES.map((t) => t.id));
@@ -49,6 +51,7 @@ const BAR: Record<ThemeId, string> = {
   greenback: '#1d3a2b',
   penthouse: '#000000',
   outcryview: '#ffffff',
+  'outcryview-dark': '#0f0f0f',
 };
 
 /** Must match the key read by the inline script in index.html. */
