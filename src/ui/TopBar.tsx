@@ -1,7 +1,8 @@
 import { businessValue, coinsValue, formatDate, kitValue, lifestyleValue, netWorth } from '../engine';
 import { KitQuote } from './KitKoin';
 import { SPEEDS, useGame } from '../store';
-import { setTheme, useTheme } from '../theme';
+import { useEffect, useRef, useState } from 'react';
+import { THEMES, setTheme, useTheme } from '../theme';
 import { dir, money, money0, pct } from './format';
 
 export function TopBar() {
@@ -55,7 +56,7 @@ export function TopBar() {
             Next day
           </button>
         </div>
-        <ThemeToggle />
+        <ThemePicker />
       </div>
 
       <dl className="worth">
@@ -91,26 +92,76 @@ export function TopBar() {
   );
 }
 
-function ThemeToggle() {
-  const theme = useTheme();
-  const next = theme === 'dark' ? 'light' : 'dark';
+function ThemePicker() {
+  const choice = useTheme();
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        wrap.current?.querySelector<HTMLButtonElement>('.theme-btn')?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    wrap.current?.querySelector<HTMLButtonElement>('.theme-opt[aria-checked="true"]')?.focus();
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
   return (
-    <button
-      className="theme-btn"
-      onClick={() => setTheme(next)}
-      aria-label={`Switch to ${next} mode`}
-      title={`Switch to ${next} mode`}
-    >
-      {theme === 'dark' ? (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4.5" />
-          <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
-        </svg>
-      ) : (
+    <div className="theme-picker" ref={wrap}>
+      <button
+        className="theme-btn"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="true"
+        aria-label="Change theme"
+        title="Change theme"
+      >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
-          <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" />
+          <path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-.6-.3-1-.6-1.4-.3-.4-.6-.8-.6-1.4 0-1.1.9-1.7 2-1.7H17a4 4 0 0 0 4-4c0-4.1-4-7.5-9-7.5z" />
+          <circle cx="7.5" cy="11" r="1.2" fill="currentColor" stroke="none" />
+          <circle cx="10.5" cy="7" r="1.2" fill="currentColor" stroke="none" />
+          <circle cx="15.5" cy="7.5" r="1.2" fill="currentColor" stroke="none" />
         </svg>
+      </button>
+      {open && (
+        <div className="theme-menu" role="radiogroup" aria-label="Theme">
+          <div className="theme-menu-title">Theme</div>
+          {THEMES.map((t) => (
+            <button
+              key={t.id}
+              role="radio"
+              aria-checked={choice === t.id}
+              className={`theme-opt${t.special ? ' special' : ''}`}
+              onClick={() => setTheme(t.id)}
+            >
+              <span className="theme-swatch" aria-hidden="true">
+                {t.swatch.map((c, i) => (
+                  <span key={i} style={{ background: c }} />
+                ))}
+              </span>
+              <span className="theme-opt-text">
+                <strong>
+                  {t.name}
+                  {t.special && <em>Special</em>}
+                </strong>
+                <span>{t.blurb}</span>
+              </span>
+              <span className="theme-check" aria-hidden="true">{choice === t.id ? '✓' : ''}</span>
+            </button>
+          ))}
+        </div>
       )}
-    </button>
+    </div>
   );
 }
