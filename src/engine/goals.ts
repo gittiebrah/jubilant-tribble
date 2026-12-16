@@ -1,4 +1,4 @@
-import { netWorth } from './portfolio';
+import { netWorth, worthBreakdown } from './portfolio';
 import type { GameState } from './types';
 
 export interface Goal {
@@ -46,10 +46,23 @@ export const GOALS: Goal[] = [
   },
   { id: 'whistle', title: 'Whistleblower', description: 'Collect an SEC award for reporting a tip.', check: (s) => (s.insider?.awards ?? 0) > 0 },
   { id: 'sec-cleared', title: 'Nothing to see here', description: 'Get cleared in an SEC investigation.', check: (s) => (s.insider?.cleared ?? 0) > 0 },
+  { id: 'kit-hodl', title: 'HODL', description: 'Own a whole KitKoin.', check: (s) => (s.kitkoin?.kits ?? 0) >= 1 },
+  { id: 'first-rig', title: 'Proof of work', description: 'Buy a mining rig.', check: (s) => (s.mining?.rigs.length ?? 0) > 0 },
+  { id: 'mined-1', title: 'Struck gold', description: 'Mine a whole KitKoin with your rigs.', check: (s) => (s.mining?.totalKits ?? 0) >= 1 },
+  { id: 'first-lux', title: 'Treat yourself', description: 'Buy something in Lifestyle.', check: (s) => (s.lifestyle?.owned.length ?? 0) > 0 },
+  { id: 'party', title: 'Life of the party', description: 'Throw a party.', check: (s) => (s.lifestyle?.parties ?? 0) > 0 },
+  { id: 'larp-1k', title: 'Creator', description: 'Reach 1,000 Larpagram followers.', check: (s) => (s.social?.followers ?? 0) >= 1_000 },
+  { id: 'brand-deal', title: 'Sellout', description: 'Get paid for a brand deal post.', check: (s) => (s.social?.sponsorEarned ?? 0) > 0 },
+  { id: 'verified', title: 'Blue check', description: 'Get verified on Larpagram.', check: (s) => !!s.social?.verified },
+  {
+    id: 'empire', title: 'Fingers in every pie', description: 'Have money in five kinds of things at once: stocks, KitKoin, meme coins, rigs, businesses or stuff.',
+    check: (s) => worthBreakdown(s).filter((p) => p.id !== 'cash' && p.value >= 100).length >= 5,
+  },
   { id: 'nw-150k', title: 'Six figures and change', description: 'Reach a net worth of $150,000.', check: worth(150_000) },
   { id: 'nw-250k', title: 'Quarter million', description: 'Reach a net worth of $250,000.', check: worth(250_000) },
   { id: 'nw-500k', title: 'Half a million', description: 'Reach a net worth of $500,000.', check: worth(500_000) },
   { id: 'nw-1m', title: 'Millionaire', description: 'Reach a net worth of $1,000,000.', check: worth(1_000_000) },
+  { id: 'nw-10m', title: 'Eight figures', description: 'Reach a net worth of $10,000,000.', check: worth(10_000_000) },
 ];
 
 /** Mark any newly reached goals. Returns their ids. */

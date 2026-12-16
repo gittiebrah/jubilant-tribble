@@ -20,7 +20,11 @@ export interface Snap {
   lux: number;
   tips: number;
   larpPosts: number;
+  worthOpens: number;
 }
+
+/** Things the player does on screen that leave no mark in the game state. */
+export const uiCounts = { worthOpens: 0 };
 
 export function snap(s: GameState): Snap {
   return {
@@ -33,11 +37,12 @@ export function snap(s: GameState): Snap {
     lux: s.lifestyle.owned.length,
     tips: s.insider.tips.length,
     larpPosts: s.social.postCount,
+    worthOpens: uiCounts.worthOpens,
   };
 }
 
 /** What on screen to point at. Matches data-tut attributes in the UI. */
-export type Target = 'next' | 'speed' | 'tips' | 'ticket' | 'launch' | 'larp-post';
+export type Target = 'next' | 'speed' | 'tips' | 'ticket' | 'launch' | 'larp-post' | 'worth';
 
 export interface TutorialStep {
   id: string;
@@ -88,7 +93,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   {
     id: 'apply',
     title: 'Get a job',
-    text: 'Savings run dry. Open Jobs and apply for anything that takes you.',
+    text: 'Savings run dry. Open Hustle, then Job, and apply for anything that takes you.',
     mode: 'jobs',
     done: (s) => !!s.jobs.application || !!s.jobs.current,
   },
@@ -103,7 +108,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   {
     id: 'coin-buy',
     title: 'Meme coins',
-    text: 'Open Meme coins. Pick a coin some bro launched and buy a little.',
+    text: 'Open Markets, then Crypto. Pick a meme coin some bro launched and buy a little.',
     mode: 'coins',
     done: (s, at) => snap(s).coinBuys > at.coinBuys,
   },
@@ -118,21 +123,28 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   {
     id: 'business',
     title: 'Start a business',
-    text: 'Open Business. Pick a type, name it, choose what it sells, and open.',
+    text: 'Open Hustle, then Business. Pick a type, name it, choose what it sells, and open.',
     mode: 'business',
     done: (s, at) => s.business.started > at.businesses,
   },
   {
     id: 'lux',
     title: 'Treat yourself',
-    text: 'Open Lifestyle and buy something. A cheap car helps at job interviews.',
+    text: 'Open Life, then Lifestyle, and buy something. A cheap car helps at job interviews.',
     mode: 'lifestyle',
     done: (s, at) => s.lifestyle.owned.length > at.lux,
   },
   {
+    id: 'worth',
+    title: "Where's the money?",
+    text: 'Tap your net worth at the top. It shows where every dollar sits.',
+    target: 'worth',
+    done: (_s, at) => uiCounts.worthOpens > at.worthOpens,
+  },
+  {
     id: 'larp',
     title: 'Post on Larpagram',
-    text: 'Open Larpagram. Pick a picture, write a caption (or tap Write one for me) and post.',
+    text: 'Open Life, then Larpagram. Pick a picture, write a caption (or tap Write one for me) and post.',
     mode: 'larpagram',
     target: 'larp-post',
     done: (s, at) => s.social.postCount > at.larpPosts,

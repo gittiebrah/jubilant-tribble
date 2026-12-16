@@ -49,9 +49,9 @@ export const TRACK_RECORD_DAYS = 120;
 export type QualityId = 'budget' | 'standard' | 'premium';
 
 export const QUALITY: Record<QualityId, { name: string; blurb: string; unitCost: number; staff: number; appeal: number; rating: number }> = {
-  budget: { name: 'Budget', blurb: 'Cheap ingredients and a skeleton crew. Low costs, grumpier reviews.', unitCost: 0.7, staff: 0.75, appeal: 0.88, rating: 3.2 },
+  budget: { name: 'Budget', blurb: 'Cheap ingredients and a skeleton crew. Low costs, grumpier reviews.', unitCost: 0.65, staff: 0.7, appeal: 0.95, rating: 3.5 },
   standard: { name: 'Standard', blurb: 'Decent stuff, decent service.', unitCost: 1, staff: 1, appeal: 1, rating: 3.9 },
-  premium: { name: 'Premium', blurb: 'The good stuff and more staff. Costs more, earns glowing reviews.', unitCost: 1.4, staff: 1.3, appeal: 1.02, rating: 4.6 },
+  premium: { name: 'Premium', blurb: 'The good stuff and more staff. Costs more, earns glowing reviews.', unitCost: 1.4, staff: 1.35, appeal: 1.0, rating: 4.45 },
 };
 export const QUALITY_IDS = Object.keys(QUALITY) as QualityId[];
 
@@ -143,7 +143,7 @@ export const BIZ_TYPES: BizTypeDef[] = [
   },
   {
     id: 'games', name: 'Indie game studio', blurb: 'No shelves to fill, just salaries. Most games flop. A hit sells to everyone.',
-    startCost: 50_000, rent: 90, staff: 620, capacity: 100_000,
+    startCost: 50_000, rent: 90, staff: 560, capacity: 100_000,
     products: [
       p('mobile', 'Mobile game', 0.6, 2.99, 207, 1.3, 0.12),
       p('pc', 'PC game', 3, 19.99, 41, 1.0, 0.1),

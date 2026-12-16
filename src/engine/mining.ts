@@ -55,7 +55,7 @@ export const RIGS: RigDef[] = [
     blurb: 'An old office PC with a secondhand graphics card zip-tied in. Loud, warm, and better than nothing.' },
   { id: 'tower', name: 'Gamer Tower', price: 2_000, hash: 2.2, power: 4, fragility: 0.005,
     blurb: 'RGB lights, two fans, one very good card. Games on the weekend, mines the rest of the time.' },
-  { id: 'twin-gpu', name: 'Twin-GPU Beast', price: 5_000, hash: 6, power: 10, fragility: 0.005,
+  { id: 'twin-gpu', name: 'Twin-GPU Beast', price: 5_000, hash: 6, power: 8.5, fragility: 0.005,
     blurb: 'Two top-end cards on an open frame. Your room is now ten degrees warmer.' },
   { id: 'asic', name: 'KitMiner K9 ASIC', price: 12_000, hash: 16, power: 22, fragility: 0.004,
     blurb: 'Built to do one thing: hash KitKoin. Sounds like a jet engine and is worth nothing for anything else.' },

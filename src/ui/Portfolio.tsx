@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { GOALS, businessValue, cancelOrder, coinsValue, dayChange, formatDate, holdingsValue, netWorth } from '../engine';
+import { GOALS, cancelOrder, dayChange, formatDate, holdingsValue, netWorth } from '../engine';
 import { useGame } from '../store';
 import { Chart } from './Chart';
 import { dir, money, money0, pct, signedMoney } from './format';
@@ -55,7 +55,7 @@ function Holdings({ onPick }: { onPick?: () => void }) {
           <p className="empty">Your net worth chart starts once the first day closes.</p>
         )}
         <p className="split">
-          {money0(invested)} in stocks{coinsValue(s) > 0.5 && <>, {money0(coinsValue(s))} in meme coins</>}{businessValue(s) > 0.5 && <>, {money0(businessValue(s))} in your businesses</>} and {money0(s.cash)} in cash. {pct(invested / nw, 0).replace('+', '')} in stocks.
+          {money0(invested)} in stocks and {money0(s.cash)} in cash{nw > 0 && <>, {pct(invested / nw, 0).replace('+', '')} of your net worth in stocks</>}. Tap your net worth at the top to see everything else.
           {s.dividendsReceived > 0 && <> {money(s.dividendsReceived)} earned from dividends.</>}
         </p>
       </div>

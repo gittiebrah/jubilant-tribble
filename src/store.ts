@@ -15,6 +15,25 @@ export const SPEEDS = [
 
 export type Mode = 'stocks' | 'coins' | 'jobs' | 'business' | 'lifestyle' | 'larpagram';
 
+/** The three hubs in the top bar. Each one holds two screens, picked with a small switch beside it. */
+export type Hub = 'markets' | 'hustle' | 'life';
+
+export const HUBS: { id: Hub; name: string; modes: { mode: Mode; name: string }[] }[] = [
+  { id: 'markets', name: 'Markets', modes: [{ mode: 'stocks', name: 'Stocks' }, { mode: 'coins', name: 'Crypto' }] },
+  { id: 'hustle', name: 'Hustle', modes: [{ mode: 'jobs', name: 'Job' }, { mode: 'business', name: 'Business' }] },
+  { id: 'life', name: 'Life', modes: [{ mode: 'lifestyle', name: 'Lifestyle' }, { mode: 'larpagram', name: 'Larpagram' }] },
+];
+
+export function hubOf(mode: Mode): Hub {
+  return HUBS.find((h) => h.modes.some((m) => m.mode === mode))!.id;
+}
+
+/** What a screen is called on its own, as in "Take me to Crypto". */
+export function modeName(mode: Mode): string {
+  for (const h of HUBS) for (const m of h.modes) if (m.mode === mode) return m.name;
+  return mode;
+}
+
 /** Which screen is up: the main menu and its pages, or the game itself. */
 export type Screen = 'menu' | 'create' | 'load' | 'game';
 
@@ -56,6 +75,8 @@ class GameStore {
   saves: SaveMeta[] = listSaves();
   selected: string = COMPANIES[0].ticker;
   mode: Mode = 'stocks';
+  /** The screen each hub opens on: the one you last used there. */
+  lastInHub: Record<Hub, Mode> = { markets: 'stocks', hustle: 'jobs', life: 'lifestyle' };
   /** Coin on screen in coin mode. null shows the launch form. */
   selectedCoin: string | null = KIT_TICKER;
   /** Business on screen in business mode. null shows the start form. */
@@ -89,7 +110,13 @@ class GameStore {
 
   setMode(mode: Mode) {
     this.mode = mode;
+    this.lastInHub[hubOf(mode)] = mode;
     this.changed();
+  }
+
+  /** Open a hub on the screen you last used in it. */
+  setHub(hub: Hub) {
+    this.setMode(hubOf(this.mode) === hub ? this.mode : this.lastInHub[hub]);
   }
 
   selectCoin(ticker: string | null) {
@@ -142,7 +169,8 @@ class GameStore {
     for (const t of res.newTips) {
       this.toast({ tone: 'neutral', title: `Tip from ${CONTACT_BY_ID[t.contactId]?.name ?? 'a contact'}`, detail: t.text });
     }
-    for (const e of res.insiderEvents) this.toast({ tone: e.tone, title: e.title, detail: e.detail });
+    // Free tips that fizzled with nothing at stake are logged on the Tips tab, not toasted.
+    for (const e of res.insiderEvents) if (e.tone !== 'neutral') this.toast({ tone: e.tone, title: e.title, detail: e.detail });
     for (const e of res.lifestyleEvents) this.toast({ tone: e.tone, title: e.title, detail: e.detail });
     for (const e of res.socialEvents) this.toast({ tone: e.tone, title: `Larpagram: ${e.title}`, detail: e.detail });
     // Mining news only matters if you own rigs.
@@ -240,6 +268,7 @@ class GameStore {
     setDayNumbersOnly(!!s.tutorial);
     this.selected = Object.keys(s.holdings)[0] ?? COMPANIES[0].ticker;
     this.mode = 'stocks';
+    this.lastInHub = { markets: 'stocks', hustle: 'jobs', life: 'lifestyle' };
     // KitKoin doesn't exist yet in the tutorial. Kitoshi hasn't made it.
     this.selectedCoin = s.tutorial ? null : KIT_TICKER;
     this.selectedBiz = s.business.list.find((b) => b.status === 'open')?.ticker ?? null;
@@ -295,7 +324,9 @@ class GameStore {
     this.state = newGame();
     this.state.player = player;
     this.selected = COMPANIES[0].ticker;
-    this.selectedCoin = null;
+    this.mode = 'stocks';
+    this.lastInHub = { markets: 'stocks', hustle: 'jobs', life: 'lifestyle' };
+    this.selectedCoin = KIT_TICKER;
     this.selectedBiz = null;
     this.toasts = [];
     this.save();
