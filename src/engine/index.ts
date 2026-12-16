@@ -13,3 +13,4 @@ export * from './kitkoin';
 export * from './insider';
 export * from './lifestyle';
 export * from './mining';
+export * from './social';

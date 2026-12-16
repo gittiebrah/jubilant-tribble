@@ -4,6 +4,7 @@ import { Board } from './ui/Board';
 import { BizAccount, BizList, BizLog, BizPanel } from './ui/Business';
 import { Chatter, CoinAccount, CoinList, CoinPanel } from './ui/Coins';
 import { JobsPage } from './ui/Jobs';
+import { LarpagramPage } from './ui/Larpagram';
 import { LifestylePage } from './ui/Lifestyle';
 import { NewsFeed } from './ui/NewsFeed';
 import { Toasts } from './ui/Overlays';
@@ -17,8 +18,9 @@ import type { Mode } from './store';
 const VIEWS = ['Board', 'Stock', 'Wire', 'Account'] as const;
 type View = (typeof VIEWS)[number];
 /** Phone tab names in each mode. The layout behind them is the same. */
-/** Jobs and lifestyle are single full-width pages, with no phone tabs. */
-type PanelMode = Exclude<Mode, 'jobs' | 'lifestyle'>;
+/** Jobs, lifestyle and Larpagram are single full-width pages, with no phone tabs. */
+type PanelMode = Exclude<Mode, 'jobs' | 'lifestyle' | 'larpagram'>;
+const FULL_PAGE: Mode[] = ['jobs', 'lifestyle', 'larpagram'];
 const LABELS: Record<PanelMode, Record<View, string>> = {
   stocks: { Board: 'Board', Stock: 'Stock', Wire: 'Wire', Account: 'Account' },
   coins: { Board: 'Coins', Stock: 'Coin', Wire: 'Chatter', Account: 'Bags' },
@@ -59,6 +61,8 @@ function Game() {
         <main className="floor floor-jobs"><JobsPage /></main>
       ) : g.mode === 'lifestyle' ? (
         <main className="floor floor-jobs"><LifestylePage /></main>
+      ) : g.mode === 'larpagram' ? (
+        <main className="floor floor-jobs"><LarpagramPage /></main>
       ) : (
         <main className="floor">
           <div className="col col-board">{biz ? <BizList onPick={toStock} /> : coins ? <CoinList onPick={toStock} /> : <Board onPick={toStock} />}</div>
@@ -69,7 +73,7 @@ function Game() {
           <div className="col col-news">{biz ? <BizLog onPick={toStock} /> : coins ? <Chatter onPick={toStock} /> : <NewsFeed onPick={toStock} />}</div>
         </main>
       )}
-      {g.mode !== 'jobs' && g.mode !== 'lifestyle' && (
+      {!FULL_PAGE.includes(g.mode) && (
         <nav className="mobile-nav" aria-label="Sections">
           {VIEWS.map((v) => (
             <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{LABELS[g.mode as PanelMode][v]}</button>

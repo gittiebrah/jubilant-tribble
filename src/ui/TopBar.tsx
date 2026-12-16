@@ -28,6 +28,7 @@ export function TopBar() {
         <button data-tut="jobs" aria-pressed={g.mode === 'jobs'} onClick={() => g.setMode('jobs')}>Jobs</button>
         <button data-tut="business" aria-pressed={g.mode === 'business'} onClick={() => g.setMode('business')}>Business</button>
         <button data-tut="lifestyle" aria-pressed={g.mode === 'lifestyle'} onClick={() => g.setMode('lifestyle')}>Lifestyle</button>
+        <button data-tut="larpagram" className="mode-larp" aria-pressed={g.mode === 'larpagram'} onClick={() => g.setMode('larpagram')}>Larpagram</button>
       </div>
 
       <div className="clock">

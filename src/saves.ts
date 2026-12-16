@@ -2,7 +2,7 @@
  * Save slots. Each character gets its own slot in localStorage, plus a small
  * index so the Load game screen can list them without parsing every save.
  */
-import { ensureBusiness, ensureCrypto, ensureInsider, ensureJobs, ensureKitKoin, ensureLifestyle, ensureMining, netWorth, type GameState } from './engine';
+import { ensureBusiness, ensureCrypto, ensureInsider, ensureJobs, ensureKitKoin, ensureLifestyle, ensureMining, ensureSocial, netWorth, type GameState } from './engine';
 
 const INDEX_KEY = 'open-outcry.saves.v2';
 const SLOT_PREFIX = 'open-outcry.save.';
@@ -82,6 +82,7 @@ function parse(raw: string): GameState | null {
     ensureInsider(s);
     ensureLifestyle(s);
     ensureMining(s);
+    ensureSocial(s);
     return s;
   } catch {
     return null;

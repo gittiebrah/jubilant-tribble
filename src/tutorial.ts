@@ -19,6 +19,7 @@ export interface Snap {
   businesses: number;
   lux: number;
   tips: number;
+  larpPosts: number;
 }
 
 export function snap(s: GameState): Snap {
@@ -31,11 +32,12 @@ export function snap(s: GameState): Snap {
     businesses: s.business.started,
     lux: s.lifestyle.owned.length,
     tips: s.insider.tips.length,
+    larpPosts: s.social.postCount,
   };
 }
 
 /** What on screen to point at. Matches data-tut attributes in the UI. */
-export type Target = 'next' | 'speed' | 'tips' | 'ticket' | 'launch';
+export type Target = 'next' | 'speed' | 'tips' | 'ticket' | 'launch' | 'larp-post';
 
 export interface TutorialStep {
   id: string;
@@ -128,6 +130,14 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     done: (s, at) => s.lifestyle.owned.length > at.lux,
   },
   {
+    id: 'larp',
+    title: 'Post on Larpagram',
+    text: 'Open Larpagram. Pick a picture, write a caption (or tap Write one for me) and post.',
+    mode: 'larpagram',
+    target: 'larp-post',
+    done: (s, at) => s.social.postCount > at.larpPosts,
+  },
+  {
     id: 'tip',
     title: 'Get a tip',
     text: 'Open the Tips tab under your account and call Sal Ferro. Some tips are legal. Some are not.',
@@ -157,6 +167,7 @@ export const STORY: StoryBeat[] = [
   { after: 3, text: 'The market crashes. Your stocks lose most of their value overnight.', left: (w) => w * 0.55 },
   { after: 6, text: 'Your meme coin fades to nothing. The bros moved on.', left: (w) => w * 0.4 },
   { after: 9, text: "Layoffs. Security walks you out with a cardboard box.", left: (w) => w * 0.28 },
+  { after: 11, text: 'Your Larpagram followers find out about the practice coin. They unfollow by the thousands.', left: (w) => w * 0.2 },
   { after: 14, text: 'The business runs out of cash and shuts its doors.', left: (w) => w * 0.08 },
   { after: 19, text: "The SEC comes asking about that tip. The lawyer's bill takes the rest.", left: () => 100 },
 ];

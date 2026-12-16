@@ -13,7 +13,7 @@ export const SPEEDS = [
   { label: '10×', ms: 160 },
 ] as const;
 
-export type Mode = 'stocks' | 'coins' | 'jobs' | 'business' | 'lifestyle';
+export type Mode = 'stocks' | 'coins' | 'jobs' | 'business' | 'lifestyle' | 'larpagram';
 
 /** Which screen is up: the main menu and its pages, or the game itself. */
 export type Screen = 'menu' | 'create' | 'load' | 'game';
@@ -144,6 +144,7 @@ class GameStore {
     }
     for (const e of res.insiderEvents) this.toast({ tone: e.tone, title: e.title, detail: e.detail });
     for (const e of res.lifestyleEvents) this.toast({ tone: e.tone, title: e.title, detail: e.detail });
+    for (const e of res.socialEvents) this.toast({ tone: e.tone, title: `Larpagram: ${e.title}`, detail: e.detail });
     // Mining news only matters if you own rigs.
     if (this.state.mining.rigs.length) for (const e of res.miningEvents) this.toast({ tone: e.tone, title: e.title, detail: e.detail });
     // Bro chatter about coins you launched or hold.
