@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyForJob, buyCoin, buyLux, callContact, dayLabel, formatDate, launchCoin, marketOrder, netWorth, newGame, setDayNumbersOnly, startBusiness, tick } from './engine';
+import { applyForJob, buyCoin, buyLux, callContact, makePost, dayLabel, formatDate, launchCoin, marketOrder, netWorth, newGame, setDayNumbersOnly, startBusiness, tick } from './engine';
 import { STORY, TUTORIAL_STEPS, snap } from './tutorial';
 
 describe('Kitoshi tutorial', () => {
@@ -16,6 +16,7 @@ describe('Kitoshi tutorial', () => {
       'coin-launch': () => { launchCoin(s, { name: 'Practice', ticker: 'PRAC', devBuy: 100 }); },
       business: () => { startBusiness(s, { name: 'Kit Cafe', ticker: 'KCAF', color: '#e8590c', type: 'coffee', quality: 'standard', products: ['drip'] }); },
       lux: () => { buyLux(s, 'hatchback'); },
+      larp: () => { makePost(s, { kind: 'vibe', caption: 'just getting started', ref: 'desk' }); },
       tip: () => { callContact(s, 'sal', netWorth(s)); },
       run: () => { for (let i = 0; i < 5; i++) tick(s); },
     };

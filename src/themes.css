@@ -499,7 +499,7 @@
 :root:is([data-theme='outcryview'], [data-theme='outcryview-dark']) .mobile-nav { border-top: 1px solid var(--rule); }
 :root:is([data-theme='outcryview'], [data-theme='outcryview-dark']) .mobile-nav button[aria-pressed='true'] { background: transparent; color: #2962ff; box-shadow: inset 0 3px 0 #2962ff; }
 :root:is([data-theme='outcryview'], [data-theme='outcryview-dark']) .ticket { border-top-width: 3px; border-radius: var(--r-lg); }
-@media (max-width: 1600px) {
+@media (max-width: 1720px) {
   :root:is([data-theme='outcryview'], [data-theme='outcryview-dark']) .mode button,
   :root:is([data-theme='outcryview'], [data-theme='outcryview-dark']) .mode button + button { padding: 7px 10px; }
 }

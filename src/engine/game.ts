@@ -10,6 +10,7 @@ import { stepMarket } from './market';
 import { ensureMining, newMining, stepMining } from './mining';
 import { netWorth, processLimitOrders } from './portfolio';
 import { createRng } from './rng';
+import { ensureSocial, newSocial, stepSocial } from './social';
 import { SECTOR_IDS, type GameState, type SectorId, type SectorState, type TickResult } from './types';
 
 export const STARTING_CASH = 100_000;
@@ -44,6 +45,7 @@ export function newGame(seed = Math.floor(Math.random() * 2 ** 31)): GameState {
     insider: newInsider(seed),
     lifestyle: newLifestyle(seed),
     mining: undefined as unknown as GameState['mining'],
+    social: newSocial(seed),
   };
   COMPANIES.forEach((def, i) => {
     state.companies[def.ticker] = {
@@ -85,6 +87,7 @@ export function tick(state: GameState): TickResult {
   ensureInsider(state);
   ensureLifestyle(state);
   ensureMining(state);
+  ensureSocial(state);
   const rng = { state: state.rng };
   const { news, dividends } = stepMarket(state, rng);
   state.rng = rng.state;
@@ -101,6 +104,8 @@ export function tick(state: GameState): TickResult {
   const insider = stepInsider(state, news);
   // Upkeep is paid last, after the day's income, so a payday can cover it.
   const life = stepLifestyle(state);
+  // Larpagram runs after the coins and businesses moved, so promos and rugs from today count.
+  const social = stepSocial(state);
 
   let paid = 0;
   for (const [ticker, perShare] of Object.entries(dividends)) {
@@ -117,7 +122,7 @@ export function tick(state: GameState): TickResult {
   state.netWorthHistory.push(netWorth(state));
 
   const goals = checkGoals(state);
-  return { news, fills, cancelled, dividends: paid, goals, coinPosts: [...kitPosts, ...crypto.posts], ruggedOnYou: crypto.ruggedOnYou, coinFees: crypto.fees, bizNews: biz.news, bizPaid: biz.paid, bizBankrupt: biz.bankrupt, jobEvents: jobs.events, insiderEvents: insider.events, newTips: insider.tips, lifestyleEvents: life.events, upkeep: life.upkeep, miningEvents: mining.events, mined: mining.kits };
+  return { news, fills, cancelled, dividends: paid, goals, coinPosts: [...kitPosts, ...crypto.posts], ruggedOnYou: crypto.ruggedOnYou, coinFees: crypto.fees, bizNews: biz.news, bizPaid: biz.paid, bizBankrupt: biz.bankrupt, jobEvents: jobs.events, insiderEvents: insider.events, newTips: insider.tips, lifestyleEvents: life.events, upkeep: life.upkeep, miningEvents: mining.events, mined: mining.kits, socialEvents: social.events, socialPaid: social.paid };
 }
 
 /** Price history index for a given day. */

@@ -4,7 +4,7 @@ import { useGame } from '../store';
 import { STORY, TUTORIAL_STEPS, storyStart } from '../tutorial';
 import { money0 } from './format';
 
-const MODE_NAMES = { stocks: 'Stocks', coins: 'Meme coins', jobs: 'Jobs', business: 'Business', lifestyle: 'Lifestyle' } as const;
+const MODE_NAMES = { stocks: 'Stocks', coins: 'Meme coins', jobs: 'Jobs', business: 'Business', lifestyle: 'Lifestyle', larpagram: 'Larpagram' } as const;
 
 /** Everything the tutorial draws over the game: the coach card, then the story. */
 export function Tutorial() {

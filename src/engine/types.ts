@@ -5,6 +5,7 @@ import type { JobEvent, JobsState } from './jobs';
 import type { KitKoinState } from './kitkoin';
 import type { MiningEvent, MiningState } from './mining';
 import type { LifestyleEvent, LifestyleState } from './lifestyle';
+import type { SocialEvent, SocialState } from './social';
 
 export type SectorId = 'tech' | 'energy' | 'consumer' | 'health' | 'finance' | 'industrials';
 
@@ -165,6 +166,8 @@ export interface GameState {
   lifestyle: LifestyleState;
   /** KitKoin mining rigs. Missing on older saves until ensureMining runs. */
   mining: MiningState;
+  /** Larpagram. Missing on older saves until ensureSocial runs. */
+  social: SocialState;
   /** Who you play as. Missing on saves from before characters existed. */
   player?: Player;
   /** True for the Kitoshi tutorial. Interviews always succeed and nothing is saved. */
@@ -200,4 +203,7 @@ export interface TickResult {
   miningEvents: MiningEvent[];
   /** Kits mined today. */
   mined: number;
+  socialEvents: SocialEvent[];
+  /** Larpagram creator payout today. */
+  socialPaid: number;
 }
