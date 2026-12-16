@@ -42,7 +42,7 @@ export function CoinList({ onPick }: { onPick?: () => void }) {
     <nav className="board" aria-label="Meme coins">
       <div className="coin-list-head">
         <h2 className="panel-title">Meme coins</h2>
-        <button className="launch-btn" aria-current={g.selectedCoin === null ? 'true' : undefined} onClick={() => pick(null)}>
+        <button className="launch-btn" data-tut="launch" aria-current={g.selectedCoin === null ? 'true' : undefined} onClick={() => pick(null)}>
           + Launch a coin
         </button>
       </div>
@@ -88,7 +88,7 @@ function CoinGroup({ title, coins, onPick }: { title: string; coins: MemeCoin[];
 
 export function CoinPanel() {
   const g = useGame();
-  if (g.selectedCoin === KIT_TICKER) return <KitPanel />;
+  if (g.selectedCoin === KIT_TICKER && !g.state.tutorial) return <KitPanel />;
   const c = g.selectedCoin ? findCoin(g.state, g.selectedCoin) : undefined;
   if (!c) return <LaunchPanel />;
   return <CoinView key={c.ticker} c={c} />;
@@ -552,7 +552,9 @@ export function Chatter({ onPick }: { onPick?: () => void }) {
   const cs = s.crypto;
   const [mine, setMine] = useState(false);
   const watched = new Set([...Object.keys(cs.bags), ...cs.coins.filter((c) => c.mine).map((c) => c.ticker)]);
-  const items = cs.posts.filter((p) => !mine || (p.ticker && watched.has(p.ticker))).slice(-80).reverse();
+  // KitKoin doesn't exist yet in the tutorial, so nobody talks about it.
+  const hidden = (p: (typeof cs.posts)[number]) => !!s.tutorial && (p.ticker === KIT_TICKER || /kitkoin|kitoshi|\$KIT\b/i.test(p.text));
+  const items = cs.posts.filter((p) => !hidden(p) && (!mine || (p.ticker && watched.has(p.ticker)))).slice(-80).reverse();
   return (
     <aside className="news" aria-label="Crypto chatter">
       <div className="news-head">

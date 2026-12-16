@@ -1,4 +1,4 @@
-import { businessValue, coinsValue, formatDate, kitValue, lifestyleValue, netWorth } from '../engine';
+import { businessValue, coinsValue, dayLabel, formatDate, kitValue, lifestyleValue, netWorth } from '../engine';
 import { KitQuote } from './KitKoin';
 import { SPEEDS, useGame } from '../store';
 import { useEffect, useRef, useState } from 'react';
@@ -23,16 +23,20 @@ export function TopBar() {
       </div>
 
       <div className="mode" role="group" aria-label="Market">
-        <button aria-pressed={g.mode === 'stocks'} onClick={() => g.setMode('stocks')}>Stocks</button>
-        <button aria-pressed={g.mode === 'coins'} onClick={() => g.setMode('coins')}>Meme coins</button>
-        <button aria-pressed={g.mode === 'jobs'} onClick={() => g.setMode('jobs')}>Jobs</button>
-        <button aria-pressed={g.mode === 'business'} onClick={() => g.setMode('business')}>Business</button>
-        <button aria-pressed={g.mode === 'lifestyle'} onClick={() => g.setMode('lifestyle')}>Lifestyle</button>
+        <button data-tut="stocks" aria-pressed={g.mode === 'stocks'} onClick={() => g.setMode('stocks')}>Stocks</button>
+        <button data-tut="coins" aria-pressed={g.mode === 'coins'} onClick={() => g.setMode('coins')}>Meme coins</button>
+        <button data-tut="jobs" aria-pressed={g.mode === 'jobs'} onClick={() => g.setMode('jobs')}>Jobs</button>
+        <button data-tut="business" aria-pressed={g.mode === 'business'} onClick={() => g.setMode('business')}>Business</button>
+        <button data-tut="lifestyle" aria-pressed={g.mode === 'lifestyle'} onClick={() => g.setMode('lifestyle')}>Lifestyle</button>
       </div>
 
       <div className="clock">
-        <div className="clock-date">{formatDate(s.day, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</div>
-        <div className="clock-sub"><span>Day {s.day}</span>{g.mode === 'coins' ? <KitQuote /> : (
+        {s.tutorial ? (
+          <div className="clock-date">{dayLabel(s.day)}</div>
+        ) : (
+          <div className="clock-date">{formatDate(s.day, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</div>
+        )}
+        <div className="clock-sub">{!s.tutorial && <span>Day {s.day}</span>}{g.mode === 'coins' ? <KitQuote /> : (
             <>
               <span>Outcry 14 index {idx[idx.length - 1].toFixed(1)} <span className={dir(idxChange)}>{pct(idxChange)}</span></span>
               <KitQuote extra />
@@ -41,7 +45,7 @@ export function TopBar() {
       </div>
 
       <div className="controls">
-        <div className="speed" role="group" aria-label="Game speed">
+        <div className="speed" role="group" aria-label="Game speed" data-tut="speed">
           {SPEEDS.map((sp, i) => (
             <button
               key={sp.label}
@@ -52,11 +56,16 @@ export function TopBar() {
               {sp.label}
             </button>
           ))}
-          <button className="speed-btn step" onClick={() => g.step()} disabled={g.speed !== 0} title="Advance one trading day">
+          <button className="speed-btn step" data-tut="next" onClick={() => g.step()} disabled={g.speed !== 0} title="Advance one trading day">
             Next day
           </button>
         </div>
         <ThemePicker />
+        <button className="theme-btn menu-open" onClick={() => g.toMenu()} aria-label="Save and go to the main menu" title={s.tutorial ? 'Leave the tutorial' : 'Save and go to the main menu'}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
       </div>
 
       <dl className="worth">

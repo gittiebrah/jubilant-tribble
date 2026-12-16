@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
-import { COMPANIES, GOALS, KIT_TICKER, ensureBusiness, ensureCrypto, ensureInsider, ensureJobs, ensureKitKoin, ensureLifestyle, ensureMining, CONTACT_BY_ID, newGame, netWorth, tick, type GameState, type TickResult } from './engine';
+import { COMPANIES, GOALS, KIT_TICKER, CONTACT_BY_ID, newGame, netWorth, setDayNumbersOnly, tick, type GameState, type Player, type TickResult } from './engine';
+import { listSaves, loadSlot, newId, read, saveSlot, write, deleteSlot, type SaveMeta } from './saves';
+import { TUTORIAL_DONE_KEY, TUTORIAL_STEPS, snap, type Snap } from './tutorial';
 
-const SAVE_KEY = 'open-outcry.save.v1';
 const BOARD_KEY = 'open-outcry.leaderboard.v1';
-const INTRO_KEY = 'open-outcry.intro-seen';
 
 /** Milliseconds per trading day at each speed. 0 means paused. */
 export const SPEEDS = [
@@ -15,6 +15,18 @@ export const SPEEDS = [
 
 export type Mode = 'stocks' | 'coins' | 'jobs' | 'business' | 'lifestyle';
 
+/** Which screen is up: the main menu and its pages, or the game itself. */
+export type Screen = 'menu' | 'create' | 'load' | 'game';
+
+/** Where the player is in the Kitoshi tutorial. */
+export interface TutorialProgress {
+  step: number;
+  /** Counts when the step began. */
+  at: Snap;
+  /** steps: doing things. story: it all goes wrong. launch: the last $100. end: KitKoin. */
+  phase: 'steps' | 'story' | 'launch' | 'end';
+}
+
 export type Toast = { id: number; tone: 'good' | 'bad' | 'neutral' | 'goal'; title: string; detail?: string };
 
 export interface RunRecord {
@@ -23,42 +35,6 @@ export interface RunRecord {
   netWorth: number;
   returnPct: number;
   goals: number;
-}
-
-/** Storage can be missing or blocked (private mode, sandboxed frames). */
-function read(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function write(key: string, value: string) {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // Storage full or blocked. The game keeps running; it just won't remember.
-  }
-}
-
-function loadSave(): GameState | null {
-  try {
-    const raw = read(SAVE_KEY);
-    if (!raw) return null;
-    const s = JSON.parse(raw) as GameState;
-    if (s.version !== 1) return null;
-    ensureCrypto(s);
-    ensureBusiness(s);
-    ensureJobs(s);
-    ensureKitKoin(s);
-    ensureInsider(s);
-    ensureLifestyle(s);
-    ensureMining(s);
-    return s;
-  } catch {
-    return null;
-  }
 }
 
 export function loadLeaderboard(): RunRecord[] {
@@ -70,16 +46,22 @@ export function loadLeaderboard(): RunRecord[] {
 }
 
 class GameStore {
-  state: GameState = loadSave() ?? newGame();
-  selected: string = Object.keys(this.state.holdings)[0] ?? COMPANIES[0].ticker;
+  screen: Screen = 'menu';
+  /** The game being played. Only read while screen is 'game'. */
+  state: GameState = null as unknown as GameState;
+  /** Save slot of the game being played. null in the tutorial. */
+  slotId: string | null = null;
+  tutorial: TutorialProgress | null = null;
+  tutorialDone = read(TUTORIAL_DONE_KEY) === '1';
+  saves: SaveMeta[] = listSaves();
+  selected: string = COMPANIES[0].ticker;
   mode: Mode = 'stocks';
   /** Coin on screen in coin mode. null shows the launch form. */
   selectedCoin: string | null = KIT_TICKER;
   /** Business on screen in business mode. null shows the start form. */
-  selectedBiz: string | null = this.state.business.list.find((b) => b.status === 'open')?.ticker ?? null;
+  selectedBiz: string | null = null;
   speed = 0;
   toasts: Toast[] = [];
-  introSeen = read(INTRO_KEY) === '1';
   leaderboard: RunRecord[] = loadLeaderboard();
   /** Bumped on every change so React knows to redraw. */
   version = 0;
@@ -199,13 +181,99 @@ class GameStore {
   }
 
   save() {
-    write(SAVE_KEY, JSON.stringify(this.state));
+    if (this.screen !== 'game' || !this.slotId || this.state.tutorial) return;
+    saveSlot(this.slotId, this.state);
   }
 
-  finishIntro() {
-    this.introSeen = true;
-    write(INTRO_KEY, '1');
+  // ---------- Menu ----------
+
+  go(screen: Exclude<Screen, 'game'>) {
+    if (this.screen === 'game') this.toMenu();
+    this.screen = screen;
+    if (screen === 'load') this.saves = listSaves();
+    this.changed();
+  }
+
+  /** Start a fresh game as a new character. */
+  newGame(player: Player) {
+    const s = newGame();
+    s.player = player;
+    this.slotId = newId();
+    this.enter(s, null);
+    this.save();
+    this.saves = listSaves();
     this.setSpeed(1);
+  }
+
+  loadGame(id: string): boolean {
+    const s = loadSlot(id);
+    if (!s) return false;
+    this.slotId = id;
+    this.enter(s, null);
+    return true;
+  }
+
+  deleteSave(id: string) {
+    deleteSlot(id);
+    this.saves = listSaves();
+    this.changed();
+  }
+
+  /** Save, stop the clock and go back to the main menu. */
+  toMenu() {
+    this.save();
+    this.setSpeed(0);
+    this.slotId = null;
+    this.tutorial = null;
+    setDayNumbersOnly(false);
+    this.toasts = [];
+    this.saves = listSaves();
+    this.screen = 'menu';
+    this.changed();
+  }
+
+  private enter(s: GameState, tutorial: TutorialProgress | null) {
+    this.setSpeed(0);
+    this.state = s;
+    this.tutorial = tutorial;
+    setDayNumbersOnly(!!s.tutorial);
+    this.selected = Object.keys(s.holdings)[0] ?? COMPANIES[0].ticker;
+    this.mode = 'stocks';
+    // KitKoin doesn't exist yet in the tutorial. Kitoshi hasn't made it.
+    this.selectedCoin = s.tutorial ? null : KIT_TICKER;
+    this.selectedBiz = s.business.list.find((b) => b.status === 'open')?.ticker ?? null;
+    this.toasts = [];
+    this.screen = 'game';
+    this.changed();
+  }
+
+  // ---------- Tutorial ----------
+
+  startTutorial() {
+    const s = newGame();
+    s.tutorial = true;
+    s.player = { name: 'Kitoshi Nakamoto', handle: '@kitoshi' };
+    this.slotId = null;
+    this.enter(s, { step: 0, at: snap(s), phase: 'steps' });
+  }
+
+  /** Move to the next tutorial step, or into the story after the last one. */
+  nextTutorialStep() {
+    const t = this.tutorial;
+    if (!t) return;
+    if (t.phase === 'steps' && t.step + 1 < TUTORIAL_STEPS.length) {
+      this.tutorial = { step: t.step + 1, at: snap(this.state), phase: 'steps' };
+    } else if (t.phase === 'steps') {
+      this.setSpeed(0);
+      this.tutorial = { ...t, phase: 'story' };
+    } else if (t.phase === 'story') {
+      this.tutorial = { ...t, phase: 'launch' };
+    } else if (t.phase === 'launch') {
+      this.tutorial = { ...t, phase: 'end' };
+      this.tutorialDone = true;
+      write(TUTORIAL_DONE_KEY, '1');
+    }
+    this.changed();
   }
 
   /** Record this run on the leaderboard and start fresh. */
@@ -222,7 +290,9 @@ class GameStore {
     this.leaderboard = [...this.leaderboard, record].sort((a, b) => b.returnPct - a.returnPct).slice(0, 10);
     write(BOARD_KEY, JSON.stringify(this.leaderboard));
     this.setSpeed(0);
+    const player = s.player;
     this.state = newGame();
+    this.state.player = player;
     this.selected = COMPANIES[0].ticker;
     this.selectedCoin = null;
     this.selectedBiz = null;

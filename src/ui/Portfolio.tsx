@@ -18,7 +18,7 @@ export function Portfolio({ onPick }: { onPick?: () => void }) {
     <section className="portfolio" aria-label="Your account">
       <div className="tabs" role="tablist">
         {TABS.map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
+          <button key={t} role="tab" aria-selected={tab === t} data-tut={t === 'Tips' ? 'tips' : undefined} onClick={() => setTab(t)}>
             {t}
             {t === 'Orders' && s.orders.length > 0 && <span className="count">{s.orders.length}</span>}
             {t === 'Tips' && openTips > 0 && <span className="count">{openTips}</span>}
@@ -184,7 +184,7 @@ function Goals() {
             ))}
           </ol>
         )}
-        {!confirming ? (
+        {s.tutorial ? null : !confirming ? (
           <button className="retire" onClick={() => setConfirming(true)}>Retire and record this run</button>
         ) : (
           <div className="confirm" role="alertdialog" aria-labelledby="retire-q">

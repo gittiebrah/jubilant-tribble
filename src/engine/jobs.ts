@@ -215,6 +215,8 @@ export type Eligibility = { ok: true; odds: number } | { ok: false; reason: stri
 
 /** Chance an interview turns into an offer, once you meet the requirements. */
 export function hireOdds(state: GameState, job: JobDef): number {
+  // The tutorial needs the job step to work the first time.
+  if (state.tutorial) return 1;
   const js = state.jobs;
   const extra = js.experience - job.needExperience;
   let p = 0.7 + Math.min(0.2, (extra / REVIEW_PERIOD) * 0.05);
